@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>لعبة التحقيق - البطاقات الحقيقية</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; padding: 20px; background: radial-gradient(circle at top, #1e293b, #0f172a); color: #e2e8f0; min-height: 100vh; }
+  h1 { text-align: center; color: #fbbf24; margin: 0 0 20px; }
+  .panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .section-title { color: #fbbf24; font-size: 14px; margin-bottom: 12px; font-weight: bold; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; }
+
+  /* ============ تصميم البطاقة الحقيقية (قص الصور) ============ */
+  .real-card {
+    width: 100%; aspect-ratio: 2/3;
+    border-radius: 10px;
+    background-color: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    transition: transform 0.2s;
+    /* إعدادات قص الصورة: 3 أعمدة وصفين */
+    background-size: 300% 200%; 
+    background-repeat: no-repeat;
+  }
+  .real-card:hover { transform: translateY(-5px) scale(1.03); box-shadow: 0 10px 20px rgba(0,0,0,0.7); }
+
+  /* تحديد مكان كل بطاقة داخل الصورة الكبيرة */
+  .pos-0 { background-position: 0% 0%; }       /* يمين - أعلى */
+  .pos-1 { background-position: 50% 0%; }      /* وسط - أعلى */
+  .pos-2 { background-position: 100% 0%; }     /* يسار - أعلى */
+  .pos-3 { background-position: 0% 100%; }     /* يمين - أسفل */
+  .pos-4 { background-position: 50% 100%; }    /* وسط - أسفل */
+  .pos-5 { background-position: 100% 100%; }   /* يسار - أسفل */
+
+  /* ربط الصور بالأنواع */
+  .bg-place { background-image: url('places.png'); }
+  .bg-criminal { background-image: url('criminals.png'); }
+  .bg-victim { background-image: url('victims.png'); }
+  .bg-weapon { background-image: url('weapons.png'); }
+
+  /* البطاقة المخفية */
+  .real-card.hidden {
+    background: repeating-linear-gradient(45deg, #1e293b, #1e293b 10px, #334155 10px, #334155 20px);
+    border: 3px solid #64748b;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; color: #475569;
+  }
+
+  /* تأثير الكشف */
+  .real-card.revealed { animation: revealGlow 0.8s ease-out; }
+  @keyframes revealGlow { 0% { transform: rotateY(90deg) scale(0.8); } 60% { transform: rotateY(0deg) scale(1.1); } 100% { transform: scale(1); } }
+
+  /* ============ اليد ============ */
+  .hands { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hand-card {
+    width: 100px; aspect-ratio: 2/3; border-radius: 8px;
+    cursor: pointer; transition: transform 0.2s;
+    background-size: 300% 200%; background-repeat: no-repeat;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    background-color: #fff;
+  }
+  .hand-card:hover { transform: translateY(-5px); box-shadow: 0 6px 14px rgba(0,0,0,0.6); }
+
+  /* ============ بطاقة الإجراء ============ */
+  .proc-card { background: linear-gradient(135deg, #4c1d95, #2e1065); border: 2px solid #a78bfa; border-radius: 12px; padding: 20px; text-align: center; margin: 10px 0; box-shadow: 0 0 20px rgba(167,139,250,0.3); }
+  .proc-card .p-emoji { font-size: 36px; }
+  .proc-card .p-title { font-size: 18px; font-weight: bold; color: #fde68a; margin: 6px 0; }
+  .proc-card .p-desc { font-size: 13px; color: #e9d5ff; }
+
+  button { background: #fbbf24; color: #0f172a; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; transition: background 0.2s; }
+  button:hover { background: #f59e0b; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  
+  .log { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; height: 180px; overflow-y: auto; font-size: 13px; line-height: 1.6; }
+  .log .entry { padding: 3px 0; border-bottom: 1px dashed #1e293b; }
+  .log .entry.sys { color: #fbbf24; }
+  .log .entry.ask { color: #38bdf8; }
+  .log .entry.win { color: #4ade80; font-weight: bold; }
+  .log .entry.acc { color: #f87171; }
+  .turn-banner { text-align: center; font-size: 16px; font-weight: bold; color: #38bdf8; margin-bottom: 10px; }
+  
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+  .modal { background: #1e293b; border: 2px solid #fbbf24; border-radius: 16px; padding: 24px; max-width: 500px; width: 100%; text-align: center; }
+  .modal h3 { color: #fbbf24; margin: 0 0 12px; }
+  .modal .cards-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+  .modal .cards-row .real-card { width: 130px; }
+</style>
+</head>
+<body>
+
+<h1>🔍 لعبة التحقيق</h1>
+
+<div id="setup" class="panel">
+  <h2>إعداد اللعبة</h2>
+  <p>أدخل أسماء اللاعبين (3 على الأقل، مفصولة بفاصلة):</p>
+  <input id="namesInput" type="text" value="أحمد, سارة, خالد" style="width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;">
+  <div class="btn-row"><button onclick="startGame()">بدء اللعبة</button></div>
+</div>
+
+<div id="game" style="display:none;">
+  <div class="panel">
+    <div class="turn-banner" id="turnBanner"></div>
+    <div id="procArea"></div>
+    <div class="btn-row" id="actionButtons"></div>
+  </div>
+
+  <div class="panel">
+    <div class="section-title">🎯 الحل (الهدف) - مخفي حتى النهاية</div>
+    <div class="grid" id="solutionGrid"></div>
+  </div>
+
+  <div class="panel">
+    <div class="section-title">✋ يد اللاعب الحالي</div>
+    <div class="hands" id="playerHand"></div>
+  </div>
+
+  <div class="panel">
+    <div class="section-title">📜 سجل الأحداث</div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+// ===============================================
+// 🎴 بيانات البطاقات (تمت مطابقتها مع ترتيب صورك)
+// ===============================================
+const DATA = {
+  criminal: [
+    { name:'أبو سمرة', pos:0 }, { name:'العقرب', pos:1 }, { name:'الثعلب', pos:2 },
+    { name:'القرصان', pos:3 }, { name:'برق', pos:4 }, { name:'الضخم', pos:5 }
+  ],
+  victim: [
+    { name:'سعيد', pos:0 }, { name:'أبو العز', pos:1 }, { name:'أمينة', pos:2 },
+    { name:'فارس', pos:3 }, { name:'سمير', pos:4 }, { name:'دكتور شادي', pos:5 }
+  ],
+  weapon: [
+    { name:'سم', pos:0 }, { name:'مفتاح ربط', pos:1 }, { name:'حبل', pos:2 },
+    { name:'سكين', pos:3 }, { name:'مطرقة', pos:4 }, { name:'عتلة', pos:5 }
+  ],
+  place: [
+    { name:'المطبخ', pos:0 }, { name:'المكتبة', pos:1 }, { name:'الحديقة', pos:2 },
+    { name:'العلية', pos:3 }, { name:'غرفة الطعام', pos:4 }, { name:'القبو', pos:5 }
+  ]
+};
+
+const TYPE_LABELS = { criminal:'المجرم', victim:'الضحية', weapon:'أداة الجريمة', place:'مكان الجريمة' };
+
+const PROC_TYPES = {
+  QUESTION_ONE: { title: 'استجواب فردي', desc: 'اسأل لاعباً واحداً عن عنصر محدد. إن كان لديه يظهره لك فقط.', emoji:'🗣️' },
+  QUESTION_ALL: { title: 'استجواب جماعي', desc: 'اسأل الجميع عن مكان معين. كل من يملكه يرفعه للجميع.', emoji:'📢' },
+  SWAP:         { title: 'تبديل الأوراق', desc: 'بدّل بطاقة من يدك مع بطاقة عشوائية من لاعب آخر.', emoji:'🔄' },
+  INSPECT:      { title: 'تفتيش', desc: 'اختر لاعباً وشاهد بطاقة واحدة من يده.', emoji:'🔍' },
+  ACCUSE:       { title: 'اتهام مباشر', desc: 'وجّه اتهاماً كاملاً. صحّ = فوز فوري، خطأ = خروج من الجولة.', emoji:'⚖️' },
+  REVEAL:       { title: 'كشف جزئي', desc: 'اكشف بطاقة من يدك للجميع لإثبات براءتك.', emoji:'👁️' },
+  STEAL:        { title: 'سرقة معلومة', desc: 'انظر لبطاقة عشوائية من يد لاعب آخر سراً.', emoji:'🕵️' },
+  IMMUNITY:     { title: 'حصانة', desc: 'محمي من الاتهامات والتبديل في الدور القادم.', emoji:'🛡️' }
+};
+const PROC_DECK = ['QUESTION_ONE','QUESTION_ONE','QUESTION_ONE','QUESTION_ALL','QUESTION_ALL','SWAP','SWAP','INSPECT','INSPECT','ACCUSE','ACCUSE','REVEAL','STEAL','IMMUNITY'];
+
+let state = { players: [], solution: {}, deck: [], currentPlayer: 0, currentProc: null, phase: 'idle', gameOver: false };
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function log(msg, cls='') {
+  const logEl = document.getElementById('log');
+  const div = document.createElement('div');
+  div.className = 'entry ' + cls;
+  div.textContent = msg;
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+// ============ بدء اللعبة ============
+function startGame() {
+  const names = document.getElementById('namesInput').value.split(',').map(s => s.trim()).filter(Boolean);
+  if (names.length < 3) { alert('يجب إدخال 3 لاعبين على الأقل'); return; }
+
+  state.solution = {
+    criminal: DATA.criminal[Math.floor(Math.random() * 6)],
+    victim:   DATA.victim[Math.floor(Math.random() * 6)],
+    weapon:   DATA.weapon[Math.floor(Math.random() * 6)],
+    place:    DATA.place[Math.floor(Math.random() * 6)]
+  };
+
+  const remaining = { criminal:[], victim:[], weapon:[], place:[] };
+  for (const key of ['criminal','victim','weapon','place']) {
+    remaining[key] = DATA[key].filter(v => v.name !== state.solution[key].name);
+  }
+
+  state.players = names.map(n => ({ name: n, hand: [], immunity: false, out: false }));
+  const allCards = [];
+  for (const key of ['criminal','victim','weapon','place']) {
+    for (const v of remaining[key]) allCards.push({ type: key, ...v });
+  }
+  const shuffled = shuffle(allCards);
+  let pi = 0;
+  for (const c of shuffled) {
+    state.players[pi % state.players.length].hand.push(c);
+    pi++;
+  }
+
+  state.deck = shuffle([...PROC_DECK]);
+  state.currentPlayer = 0;
+  state.phase = 'idle';
+  state.gameOver = false;
+
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  log('🎬 بدأت اللعبة! ' + state.players.length + ' لاعبين.', 'sys');
+  renderAll();
+}
+
+// ============ رسم البطاقات ============
+function createCardHTML(card, hidden=false) {
+  if (hidden) {
+    return `<div class="real-card hidden">❓</div>`;
+  }
+  const bgClass = `bg-${card.type}`;
+  return `<div class="real-card ${bgClass} pos-${card.pos}"></div>`;
+}
+
+function renderSolution() {
+  const el = document.getElementById('solutionGrid');
+  el.innerHTML = '';
+  ['criminal','victim','weapon','place'].forEach(key => {
+    const card = state.solution[key];
+    const html = state.gameOver 
+      ? createCardHTML({type:key, ...card}) 
+      : createCardHTML(null, true);
+    el.insertAdjacentHTML('beforeend', html);
+  });
+}
+
+function renderHand() {
+  const p = state.players[state.currentPlayer];
+  const el = document.getElementById('playerHand');
+  el.innerHTML = '';
+  if (!p) return;
+  p.hand.forEach((c) => {
+    el.insertAdjacentHTML('beforeend', `
+      <div class="hand-card bg-${c.type} pos-${c.pos}" title="${c.name}"></div>
+    `);
+  });
+}
+
+function renderTurn() {
+  const p = state.players[state.currentPlayer];
+  document.getElementById('turnBanner').textContent = p
+    ? `🎯 دور: ${p.name}${p.immunity ? ' (محمي 🛡️)' : ''}`
+    : '';
+}
+
+function renderActions() {
+  const el = document.getElementById('actionButtons');
+  el.innerHTML = '';
+  if (state.gameOver) return;
+  if (state.phase === 'idle') {
+    el.innerHTML = `<button onclick="drawProc()">🎴 اسحب بطاقة إجراء</button>`;
+  }
+}
+
+function renderAll() {
+  renderSolution();
+  renderHand();
+  renderTurn();
+  renderActions();
+}
+
+// ============ سحب الإجراء ============
+function drawProc() {
+  if (state.deck.length === 0) {
+    state.deck = shuffle([...PROC_DECK]);
+    log('♻️ أُعيد خلط بطاقات الإجراءات.', 'sys');
+  }
+  state.currentProc = state.deck.pop();
+  state.phase = 'procDrawn';
+  renderProcCard();
+}
+
+function renderProcCard() {
+  const key = state.currentProc;
+  const info = PROC_TYPES[key];
+  document.getElementById('procArea').innerHTML = `
+    <div class="proc-card">
+      <div class="p-emoji">${info.emoji}</div>
+      <div class="p-title">${info.title}</div>
+      <div class="p-desc">${info.desc}</div>
+    </div>
+  `;
+  log(`📌 ${state.players[state.currentPlayer].name} سحب: ${info.title}`, 'ask');
+  buildProcUI(key);
+}
+
+// ============ واجهة الإجراءات ============
+function buildProcUI(key) {
+  const el = document.getElementById('actionButtons');
+  el.innerHTML = '';
+  const me = state.currentPlayer;
+
+  if (key === 'QUESTION_ONE') {
+    const others = state.players.map((p,i) => ({p,i})).filter(x => x.i !== me);
+    const selPlayer = makeSelect(others.map(x => ({val:x.i, label:x.p.name})));
+    const selType = makeSelect([{val:'criminal', label:'مجرم'}, {val:'victim', label:'ضحية'}, {val:'weapon', label:'أداة'}, {val:'place', label:'مكان'}]);
+    const selValue = makeSelect(DATA.criminal.map(v => ({val:v.name, label:v.name})));
+    
+    selType.onchange = () => fillValues(selValue, selType.value);
+    
+    el.appendChild(wrap('اللاعب المستجوَب', selPlayer));
+    el.appendChild(wrap('نوع العنصر', selType));
+    el.appendChild(wrap('العنصر المطلوب', selValue));
+    el.appendChild(makeButton('تنفيذ الاستجواب', () => doQuestionOne(+selPlayer.value, selType.value, selValue.value)));
+  }
+  else if (key === 'QUESTION_ALL') {
+    const selValue = makeSelect(DATA.place.map(v => ({val:v.name, label:v.name})));
+    el.appendChild(wrap('المكان المسؤول عنه', selValue));
+    el.appendChild(makeButton('اسأل الجميع', () => doQuestionAll(selValue.value)));
+  }
+  else if (key === 'SWAP') {
+    const others = state.players.map((p,i) => ({p,i})).filter(x => x.i !== me && !x.p.out && !x.p.immunity);
+    if (others.length === 0) { log('لا يوجد لاعب آخر قابل للتبديل.', 'sys'); finishProc(); return; }
+    const selP = makeSelect(others.map(x => ({val:x.i, label:x.p.name})));
+    el.appendChild(wrap('بدّل مع', selP));
+    el.appendChild(makeButton('تبديل عشوائي', () => doSwap(+selP.value)));
+  }
+  else if (key === 'INSPECT') {
+    const others = state.players.map((p,i) => ({p,i})).filter(x => x.i !== me && p.hand.length > 0);
+    if (others.length === 0) { log('لا يوجد لاعب لديه بطاقات.', 'sys'); finishProc(); return; }
+    const selP = makeSelect(others.map(x => ({val:x.i, label:x.p.name})));
+    el.appendChild(wrap('فتّش', selP));
+    el.appendChild(makeButton('عرض بطاقة عشوائية', () => doInspect(+selP.value)));
+  }
+  else if (key === 'ACCUSE') {
+    const selC = makeSelect(DATA.criminal.map(v => ({val:v.name, label:v.name})));
+    const selV = makeSelect(DATA.victim.map(v => ({val:v.name, label:v.name})));
+    const selW = makeSelect(DATA.weapon.map(v => ({val:v.name, label:v.name})));
+    const selP = makeSelect(DATA.place.map(v => ({val:v.name, label:v.name})));
+    el.appendChild(wrap('المجرم', selC));
+    el.appendChild(wrap('الضحية', selV));
+    el.appendChild(wrap('الأداة', selW));
+    el.appendChild(wrap('المكان', selP));
+    el.appendChild(makeButton('⚖️ توجيه الاتهام', () => doAccuse(selC.value, selV.value, selW.value, selP.value)));
+  }
+  else if (key === 'REVEAL') {
+    const p = state.players[me];
+    if (p.hand.length === 0) { log('لا بطاقات لديك.', 'sys'); finishProc(); return; }
+    const sel = makeSelect(p.hand.map((c,i) => ({val:i, label:`${TYPE_LABELS[c.type]}: ${c.name}`})));
+    el.appendChild(wrap('البطاقة التي ستكشفها', sel));
+    el.appendChild(makeButton('اكشف', () => doReveal(+sel.value)));
+  }
+  else if (key === 'STEAL') {
+    const others = state.players.map((p,i) => ({p,i})).filter(x => x.i !== me && p.hand.length > 0);
+    if (others.length === 0) { log('لا أحد لديه بطاقات.', 'sys'); finishProc(); return; }
+    const selP = makeSelect(others.map(x => ({val:x.i, label:x.p.name})));
+    el.appendChild(wrap('اسرق معلومة من', selP));
+    el.appendChild(makeButton('اعرض بطاقة سراً', () => doSteal(+selP.value)));
+  }
+  else if (key === 'IMMUNITY') {
+    state.players[me].immunity = true;
+    log(`🛡️ ${state.players[me].name} أصبح محمياً لهذا الدور.`, 'sys');
+    finishProc();
+  }
+}
+
+function wrap(label, input) {
+  const d = document.createElement('div');
+  d.style.marginBottom = '8px';
+  d.innerHTML = `<div style="font-size:12px;color:#94a3b8;margin-bottom:4px">${label}</div>`;
+  d.appendChild(input);
+  return d;
+}
+function makeSelect(opts) {
+  const s = document.createElement('select');
+  s.style.cssText = 'width:100%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;';
+  opts.forEach(o => {
+    const op = document.createElement('option');
+    op.value = o.val; op.textContent = o.label;
+    s.appendChild(op);
+  });
+  return s;
+}
+function makeButton(text, fn) {
+  const b = document.createElement('button');
+  b.textContent = text; b.onclick = fn;
+  return b;
+}
+function fillValues(sel, type) {
+  sel.innerHTML = '';
+  DATA[type].forEach(v => {
+    const op = document.createElement('option');
+    op.value = v.name; op.textContent = v.name;
+    sel.appendChild(op);
+  });
+}
+
+// ============ النوافذ المنبثقة ============
+function showModal(title, htmlContent, btnText='حسناً', btnFn=null) {
+  const root = document.getElementById('modalRoot');
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.innerHTML = `
+    <div class="modal">
+      <h3>${title}</h3>
+      <div>${htmlContent}</div>
+      <button id="modalBtn">${btnText}</button>
+    </div>
+  `;
+  root.appendChild(backdrop);
+  document.getElementById('modalBtn').onclick = () => {
+    root.innerHTML = '';
+    if (btnFn) btnFn();
+  };
+}
+
+// ============ تنفيذ الإجراءات ============
+function doQuestionOne(targetIdx, type, value) {
+  const me = state.players[state.currentPlayer];
+  const target = state.players[targetIdx];
+  const has = target.hand.find(c => c.type === type && c.name === value);
+  
+  if (has) {
+    log(`❓ ${me.name} سأل ${target.name} عن ${value} → نعم.`, 'ask');
+    showModal('نعم!', `<p>${target.name} يملك هذه البطاقة:</p><div class="cards-row">${createCardHTML({type, ...has})}</div>`);
+  } else {
+    log(`❓ ${me.name} سأل ${target.name} عن ${value} → لا.`, 'ask');
+    showModal('لا', `<p>${target.name} لا يملك هذه البطاقة.</p>`);
+  }
+  finishProc();
+}
+
+function doQuestionAll(value) {
+  const me = state.players[state.currentPlayer];
+  const holders = state.players.filter((p,i) => i !== state.currentPlayer && p.hand.some(c => c.type === 'place' && c.name === value));
+  const msg = holders.length ? holders.map(p => p.name).join('، ') : 'لا أحد';
+  log(`📢 ${me.name} سأل الجميع عن المكان ${value} → ${msg}.`, 'ask');
+  showModal('الاستجواب الجماعي', `<p>اللاعبون الذين يملكون <strong>${value}</strong>:</p><p style="font-size:18px;color:#38bdf8">${msg}</p>`);
+  finishProc();
+}
+
+function doSwap(targetIdx) {
+  const me = state.players[state.currentPlayer];
+  const target = state.players[targetIdx];
+  if (me.hand.length === 0 || target.hand.length === 0) { finishProc(); return; }
+  const myIdx = Math.floor(Math.random() * me.hand.length);
+  const theirIdx = Math.floor(Math.random() * target.hand.length);
+  const myCard = me.hand[myIdx];
+  const theirCard = target.hand[theirIdx];
+  me.hand[myIdx] = theirCard;
+  target.hand[theirIdx] = myCard;
+  log(`🔄 ${me.name} بدّل بطاقة مع ${target.name}.`, 'ask');
+  showModal('تم التبديل!', `<p>حصلت على بطاقة جديدة من ${target.name}:</p><div class="cards-row">${createCardHTML(theirCard)}</div>`);
+  finishProc();
+}
+
+function doInspect(targetIdx) {
+  const me = state.players[state.currentPlayer];
+  const target = state.players[targetIdx];
+  const card = target.hand[Math.floor(Math.random() * target.hand.length)];
+  log(`🔍 ${me.name} فتّش يد ${target.name}.`, 'ask');
+  showModal('نتيجة التفتيش', `<p>من يد ${target.name} رأيت:</p><div class="cards-row">${createCardHTML(card)}</div>`);
+  finishProc();
+}
+
+function doAccuse(c, v, w, p) {
+  const me = state.players[state.currentPlayer];
+  const s = state.solution;
+  if (c === s.criminal.name && v === s.victim.name && w === s.weapon.name && p === s.place.name) {
+    log(`🎉 ${me.name} اتهم بشكل صحيح وفاز!`, 'win');
+    state.gameOver = true;
+    renderAll();
+    showModal('🎉 فوز!', `<p>الاتهام صحيح! ${me.name} هو المحقق العبقري.</p>`, 'لعبة جديدة', () => location.reload());
+  } else {
+    log(`❌ ${me.name} اتهم خطأً وخرج.`, 'acc');
+    me.out = true;
+    renderAll();
+    showModal('❌ اتهام خاطئ', `<p>لقد أخطأت! تم استبعادك من اللعبة.</p>`, 'متابعة', finishProc);
+  }
+}
+
+function doReveal(idx) {
+  const me = state.players[state.currentPlayer];
+  const card = me.hand[idx];
+  log(`👁️ ${me.name} كشف بطاقة ${card.name}.`, 'ask');
+  showModal('كشف علني', `<p>لقد كشفت هذه البطاقة للجميع:</p><div class="cards-row">${createCardHTML(card)}</div>`);
+  finishProc();
+}
+
+function doSteal(targetIdx) {
+  const me = state.players[state.currentPlayer];
+  const target = state.players[targetIdx];
+  const card = target.hand[Math.floor(Math.random() * target.hand.length)];
+  log(`🕵️ ${me.name} سرق معلومة من ${target.name}.`, 'ask');
+  showModal('سرقة معلومة', `<p>من يد ${target.name} سراً:</p><div class="cards-row">${createCardHTML(card)}</div><p style="font-size:12px;color:#94a3b8">لا تخبر أحداً!</p>`);
+  finishProc();
+}
+
+function finishProc() {
+  state.currentProc = null;
+  state.phase = 'idle';
+  document.getElementById('procArea').innerHTML = '';
+  if (!state.gameOver) nextTurn();
+  renderAll();
+}
+
+function nextTurn() {
+  const prev = state.players[state.currentPlayer];
+  if (prev && prev.immunity) prev.immunity = false;
+
+  let tries = 0;
+  do {
+    state.currentPlayer = (state.currentPlayer + 1) % state.players.length;
+    tries++;
+  } while (state.players[state.currentPlayer].out && tries < state.players.length);
+
+  const alive = state.players.filter(p => !p.out);
+  if (alive.length === 0) {
+    state.gameOver = true;
+    renderAll();
+    showModal('انتهت اللعبة', `<p>كل اللاعبين خارج اللعبة.</p>`, 'لعبة جديدة', () => location.reload());
+    return;
+  }
+  log(`— دور ${state.players[state.currentPlayer].name} —`, 'sys');
+}
+</script>
+</body>
+</html>
