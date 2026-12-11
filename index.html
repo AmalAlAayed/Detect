@@ -9,28 +9,46 @@
   h1 { text-align: center; color: #fbbf24; margin: 0 0 20px; }
   .panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
   .section-title { color: #fbbf24; font-size: 14px; margin-bottom: 12px; font-weight: bold; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; }
 
-  /* ============ تصميم البطاقة الحقيقية (قص الصور) ============ */
+  /* ============ تصميم البطاقة الحقيقية (مُحسّن للجودة والمقاس) ============ */
   .real-card {
-    width: 100%; aspect-ratio: 2/3;
+    width: 100%; 
+    aspect-ratio: 2/3;
     border-radius: 10px;
     background-color: #fff;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.6);
     transition: transform 0.2s;
-    /* إعدادات قص الصورة: 3 أعمدة وصفين */
+    
+    /* إعدادات قص الصورة: نستخدم 300% 200% لضمان تغطية الإطار */
     background-size: 300% 200%; 
     background-repeat: no-repeat;
+    background-position: center;
+    
+    /* تحسين جودة عرض الصورة عند التكبير */
+    image-rendering: -webkit-optimize-contrast; 
+    image-rendering: crisp-edges;
+    image-rendering: high-quality;
+    
+    /* لضمان بقاء الزوايا دائرية */
+    overflow: hidden;
+    border: 2px solid #475569;
   }
-  .real-card:hover { transform: translateY(-5px) scale(1.03); box-shadow: 0 10px 20px rgba(0,0,0,0.7); }
+  
+  .real-card:hover { 
+    transform: translateY(-5px) scale(1.05); 
+    box-shadow: 0 12px 25px rgba(0,0,0,0.8); 
+    border-color: #fbbf24;
+    z-index: 10;
+  }
 
-  /* تحديد مكان كل بطاقة داخل الصورة الكبيرة */
-  .pos-0 { background-position: 0% 0%; }       /* يمين - أعلى */
-  .pos-1 { background-position: 50% 0%; }      /* وسط - أعلى */
-  .pos-2 { background-position: 100% 0%; }     /* يسار - أعلى */
-  .pos-3 { background-position: 0% 100%; }     /* يمين - أسفل */
-  .pos-4 { background-position: 50% 100%; }    /* وسط - أسفل */
-  .pos-5 { background-position: 100% 100%; }   /* يسار - أسفل */
+  /* تحديد مكان كل بطاقة بدقة أكبر داخل الصورة الكبيرة */
+  .pos-0 { background-position: 0% 0%; }       
+  .pos-1 { background-position: 50% 0%; }      
+  .pos-2 { background-position: 100% 0%; }     
+  .pos-3 { background-position: 0% 100%; }     
+  .pos-4 { background-position: 50% 100%; }    
+  .pos-5 { background-position: 100% 100%; }   
 
   /* ربط الصور بالأنواع */
   .bg-place { background-image: url('places.png'); }
@@ -43,23 +61,31 @@
     background: repeating-linear-gradient(45deg, #1e293b, #1e293b 10px, #334155 10px, #334155 20px);
     border: 3px solid #64748b;
     display: flex; align-items: center; justify-content: center;
-    font-size: 40px; color: #475569;
+    font-size: 50px; color: #475569;
   }
 
-  /* تأثير الكشف */
-  .real-card.revealed { animation: revealGlow 0.8s ease-out; }
-  @keyframes revealGlow { 0% { transform: rotateY(90deg) scale(0.8); } 60% { transform: rotateY(0deg) scale(1.1); } 100% { transform: scale(1); } }
-
-  /* ============ اليد ============ */
-  .hands { display: flex; flex-wrap: wrap; gap: 10px; }
+  /* ============ اليد (تكبير البطاقات في يد اللاعب) ============ */
+  .hands { display: flex; flex-wrap: wrap; gap: 12px; }
   .hand-card {
-    width: 100px; aspect-ratio: 2/3; border-radius: 8px;
+    width: 120px; /* تكبير العرض */
+    aspect-ratio: 2/3; border-radius: 8px;
     cursor: pointer; transition: transform 0.2s;
-    background-size: 300% 200%; background-repeat: no-repeat;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    
+    background-size: 300% 200%; 
+    background-repeat: no-repeat;
+    background-position: center;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: high-quality;
+    
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
     background-color: #fff;
+    border: 2px solid transparent;
   }
-  .hand-card:hover { transform: translateY(-5px); box-shadow: 0 6px 14px rgba(0,0,0,0.6); }
+  .hand-card:hover { 
+    transform: translateY(-8px) scale(1.05); 
+    box-shadow: 0 10px 20px rgba(0,0,0,0.7); 
+    border-color: #fbbf24;
+  }
 
   /* ============ بطاقة الإجراء ============ */
   .proc-card { background: linear-gradient(135deg, #4c1d95, #2e1065); border: 2px solid #a78bfa; border-radius: 12px; padding: 20px; text-align: center; margin: 10px 0; box-shadow: 0 0 20px rgba(167,139,250,0.3); }
@@ -82,8 +108,8 @@
   .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
   .modal { background: #1e293b; border: 2px solid #fbbf24; border-radius: 16px; padding: 24px; max-width: 500px; width: 100%; text-align: center; }
   .modal h3 { color: #fbbf24; margin: 0 0 12px; }
-  .modal .cards-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
-  .modal .cards-row .real-card { width: 130px; }
+  .modal .cards-row { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+  .modal .cards-row .real-card { width: 150px; } /* تكبير البطاقة المعروضة في النافذة المنبثقة */
 </style>
 </head>
 <body>
