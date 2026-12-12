@@ -2,16 +2,19 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>لعبة التحقيق - البطاقات الفردية (جودة عالية)</title>
+<title>لعبة التحقيق - البطاقات الفردية</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
   body { margin: 0; padding: 20px; background: radial-gradient(circle at top, #1e293b, #0f172a); color: #e2e8f0; min-height: 100vh; }
   h1 { text-align: center; color: #fbbf24; margin: 0 0 20px; }
   .panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
   .section-title { color: #fbbf24; font-size: 14px; margin-bottom: 12px; font-weight: bold; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; }
 
-  /* ============ تصميم البطاقة الفردية ============ */
+  /* ============ قسم الحل (الهدف) - تصغير الحجم ============ */
+  .solution-grid { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .solution-card-wrapper { width: 80px; } /* تصغير حجم بطاقات الهدف */
+
+  /* ============ تصميم البطاقة الأساسي ============ */
   .real-card {
     width: 100%; 
     aspect-ratio: 2/3;
@@ -19,49 +22,40 @@
     background-color: #fdfbf7;
     box-shadow: 0 6px 15px rgba(0,0,0,0.6);
     transition: transform 0.2s;
-    
-    /* عرض الصورة بشكل كامل ومثالي */
     background-size: cover; 
     background-position: center;
     background-repeat: no-repeat;
-    
-    /* تحسين جودة عرض الصورة */
     image-rendering: -webkit-optimize-contrast; 
     image-rendering: crisp-edges;
     image-rendering: high-quality;
-    
     overflow: hidden;
     border: 2px solid #475569;
   }
-  
-  .real-card:hover { 
-    transform: translateY(-5px) scale(1.05); 
-    box-shadow: 0 12px 25px rgba(0,0,0,0.8); 
-    border-color: #fbbf24;
-    z-index: 10;
-  }
+  .real-card:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 12px 25px rgba(0,0,0,0.8); border-color: #fbbf24; z-index: 10; }
 
   /* البطاقة المخفية */
   .real-card.hidden {
     background: repeating-linear-gradient(45deg, #1e293b, #1e293b 10px, #334155 10px, #334155 20px);
     border: 3px solid #64748b;
     display: flex; align-items: center; justify-content: center;
-    font-size: 50px; color: #475569;
+    font-size: 35px; color: #475569;
   }
 
-  /* ============ اليد ============ */
-  .hands { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* ============ يد اللاعب - تكبير الحجم ============ */
+  .hands { display: flex; flex-wrap: wrap; gap: 15px; }
   .hand-card {
-    width: 110px;
-    aspect-ratio: 2/3; border-radius: 8px;
-    cursor: pointer; transition: transform 0.2s;
+    width: 140px; /* تكبير البطاقات في اليد */
+    aspect-ratio: 2/3; 
+    border-radius: 10px;
+    cursor: pointer; 
+    transition: transform 0.2s, box-shadow 0.2s;
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     image-rendering: high-quality;
     box-shadow: 0 4px 8px rgba(0,0,0,0.5);
     background-color: #fdfbf7;
-    border: 2px solid transparent;
+    border: 2px solid #334155;
   }
   .hand-card:hover { 
     transform: translateY(-8px) scale(1.05); 
@@ -87,11 +81,16 @@
   .log .entry.acc { color: #f87171; }
   .turn-banner { text-align: center; font-size: 16px; font-weight: bold; color: #38bdf8; margin-bottom: 10px; }
   
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
-  .modal { background: #1e293b; border: 2px solid #fbbf24; border-radius: 16px; padding: 24px; max-width: 500px; width: 100%; text-align: center; }
+  /* ============ النوافذ المنبثقة (Modal) ============ */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; animation: fadeIn 0.2s; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .modal { background: #1e293b; border: 2px solid #fbbf24; border-radius: 16px; padding: 24px; max-width: 500px; width: 100%; text-align: center; animation: dealIn 0.3s; }
   .modal h3 { color: #fbbf24; margin: 0 0 12px; }
   .modal .cards-row { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
-  .modal .cards-row .real-card { width: 150px; }
+  .modal .cards-row .real-card { width: 150px; } /* حجم البطاقة داخل النافذة المنبثقة */
+  
+  /* النافذة المخصصة لتكبير بطاقات اليد */
+  .modal-zoom .real-card { width: 300px; max-width: 80vw; } 
 </style>
 </head>
 <body>
@@ -113,12 +112,12 @@
   </div>
 
   <div class="panel">
-    <div class="section-title">🎯 الحل (الهدف) - مخفي حتى النهاية</div>
-    <div class="grid" id="solutionGrid"></div>
+    <div class="section-title" style="text-align:center;">🎯 الحل (الهدف) - مخفي حتى النهاية</div>
+    <div class="solution-grid" id="solutionGrid"></div>
   </div>
 
   <div class="panel">
-    <div class="section-title">✋ يد اللاعب الحالي</div>
+    <div class="section-title">✋ يد اللاعب الحالي (اضغط على أي بطاقة لتكبيرها)</div>
     <div class="hands" id="playerHand"></div>
   </div>
 
@@ -132,7 +131,7 @@
 
 <script>
 // ===============================================
-// 🎴 بيانات البطاقات (تم تعديلها لتستخدم الصور الفردية)
+// 🎴 بيانات البطاقات
 // ===============================================
 const DATA = {
   criminal: [
@@ -231,7 +230,6 @@ function createCardHTML(card, hidden=false) {
   if (hidden) {
     return `<div class="real-card hidden">❓</div>`;
   }
-  // استخدام اسم الصورة مباشرة
   return `<div class="real-card" style="background-image: url('${card.img}');"></div>`;
 }
 
@@ -241,8 +239,8 @@ function renderSolution() {
   ['criminal','victim','weapon','place'].forEach(key => {
     const card = state.solution[key];
     const html = state.gameOver 
-      ? createCardHTML({img: card.img}) 
-      : createCardHTML(null, true);
+      ? `<div class="solution-card-wrapper">${createCardHTML({img: card.img})}</div>` 
+      : `<div class="solution-card-wrapper">${createCardHTML(null, true)}</div>`;
     el.insertAdjacentHTML('beforeend', html);
   });
 }
@@ -252,11 +250,21 @@ function renderHand() {
   const el = document.getElementById('playerHand');
   el.innerHTML = '';
   if (!p) return;
-  p.hand.forEach((c) => {
+  
+  p.hand.forEach((c, index) => {
+    // إضافة حدث الضغط (onclick) لتكبير البطاقة
     el.insertAdjacentHTML('beforeend', `
-      <div class="hand-card" style="background-image: url('${c.img}');" title="${c.name}"></div>
+      <div class="hand-card" 
+           style="background-image: url('${c.img}');" 
+           title="اضغط للتكبير: ${c.name}" 
+           onclick="showZoomModal('${c.img}', '${c.name}')">
+      </div>
     `);
   });
+}
+
+function showZoomModal(img, name) {
+  showModal('🔍 بطاقة: ' + name, `<div class="cards-row"><div class="real-card" style="background-image: url('${img}');"></div></div>`, 'إغلاق');
 }
 
 function renderTurn() {
