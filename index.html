@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>لعبة التحقيق - البطاقات الحقيقية</title>
+<title>لعبة التحقيق - البطاقات الفردية (جودة عالية)</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
   body { margin: 0; padding: 20px; background: radial-gradient(circle at top, #1e293b, #0f172a); color: #e2e8f0; min-height: 100vh; }
@@ -11,26 +11,25 @@
   .section-title { color: #fbbf24; font-size: 14px; margin-bottom: 12px; font-weight: bold; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; }
 
-  /* ============ تصميم البطاقة الحقيقية (مُحسّن للجودة والمقاس) ============ */
+  /* ============ تصميم البطاقة الفردية ============ */
   .real-card {
     width: 100%; 
     aspect-ratio: 2/3;
     border-radius: 10px;
-    background-color: #fff;
+    background-color: #fdfbf7;
     box-shadow: 0 6px 15px rgba(0,0,0,0.6);
     transition: transform 0.2s;
     
-    /* إعدادات قص الصورة: نستخدم 300% 200% لضمان تغطية الإطار */
-    background-size: 300% 200%; 
-    background-repeat: no-repeat;
+    /* عرض الصورة بشكل كامل ومثالي */
+    background-size: cover; 
     background-position: center;
+    background-repeat: no-repeat;
     
-    /* تحسين جودة عرض الصورة عند التكبير */
+    /* تحسين جودة عرض الصورة */
     image-rendering: -webkit-optimize-contrast; 
     image-rendering: crisp-edges;
     image-rendering: high-quality;
     
-    /* لضمان بقاء الزوايا دائرية */
     overflow: hidden;
     border: 2px solid #475569;
   }
@@ -42,20 +41,6 @@
     z-index: 10;
   }
 
-  /* تحديد مكان كل بطاقة بدقة أكبر داخل الصورة الكبيرة */
-  .pos-0 { background-position: 0% 0%; }       
-  .pos-1 { background-position: 50% 0%; }      
-  .pos-2 { background-position: 100% 0%; }     
-  .pos-3 { background-position: 0% 100%; }     
-  .pos-4 { background-position: 50% 100%; }    
-  .pos-5 { background-position: 100% 100%; }   
-
-  /* ربط الصور بالأنواع */
-  .bg-place { background-image: url('places.png'); }
-  .bg-criminal { background-image: url('criminals.png'); }
-  .bg-victim { background-image: url('victims.png'); }
-  .bg-weapon { background-image: url('weapons.png'); }
-
   /* البطاقة المخفية */
   .real-card.hidden {
     background: repeating-linear-gradient(45deg, #1e293b, #1e293b 10px, #334155 10px, #334155 20px);
@@ -64,21 +49,18 @@
     font-size: 50px; color: #475569;
   }
 
-  /* ============ اليد (تكبير البطاقات في يد اللاعب) ============ */
+  /* ============ اليد ============ */
   .hands { display: flex; flex-wrap: wrap; gap: 12px; }
   .hand-card {
-    width: 120px; /* تكبير العرض */
+    width: 110px;
     aspect-ratio: 2/3; border-radius: 8px;
     cursor: pointer; transition: transform 0.2s;
-    
-    background-size: 300% 200%; 
-    background-repeat: no-repeat;
+    background-size: cover;
     background-position: center;
-    image-rendering: -webkit-optimize-contrast;
+    background-repeat: no-repeat;
     image-rendering: high-quality;
-    
     box-shadow: 0 4px 8px rgba(0,0,0,0.5);
-    background-color: #fff;
+    background-color: #fdfbf7;
     border: 2px solid transparent;
   }
   .hand-card:hover { 
@@ -109,7 +91,7 @@
   .modal { background: #1e293b; border: 2px solid #fbbf24; border-radius: 16px; padding: 24px; max-width: 500px; width: 100%; text-align: center; }
   .modal h3 { color: #fbbf24; margin: 0 0 12px; }
   .modal .cards-row { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
-  .modal .cards-row .real-card { width: 150px; } /* تكبير البطاقة المعروضة في النافذة المنبثقة */
+  .modal .cards-row .real-card { width: 150px; }
 </style>
 </head>
 <body>
@@ -150,24 +132,24 @@
 
 <script>
 // ===============================================
-// 🎴 بيانات البطاقات (تمت مطابقتها مع ترتيب صورك)
+// 🎴 بيانات البطاقات (تم تعديلها لتستخدم الصور الفردية)
 // ===============================================
 const DATA = {
   criminal: [
-    { name:'أبو سمرة', pos:0 }, { name:'العقرب', pos:1 }, { name:'الثعلب', pos:2 },
-    { name:'القرصان', pos:3 }, { name:'برق', pos:4 }, { name:'الضخم', pos:5 }
+    { name:'أبو سمرة', img:'criminal_0.png' }, { name:'العقرب', img:'criminal_1.png' }, { name:'الثعلب', img:'criminal_2.png' },
+    { name:'القرصان', img:'criminal_3.png' }, { name:'برق', img:'criminal_4.png' }, { name:'الضخم', img:'criminal_5.png' }
   ],
   victim: [
-    { name:'سعيد', pos:0 }, { name:'أبو العز', pos:1 }, { name:'أمينة', pos:2 },
-    { name:'فارس', pos:3 }, { name:'سمير', pos:4 }, { name:'دكتور شادي', pos:5 }
+    { name:'فارس', img:'victim_0.png' }, { name:'أمينة', img:'victim_1.png' }, { name:'دكتور شادي', img:'victim_2.png' },
+    { name:'سعيد', img:'victim_3.png' }, { name:'سمير', img:'victim_4.png' }, { name:'أبو العز', img:'victim_5.png' }
   ],
   weapon: [
-    { name:'سم', pos:0 }, { name:'مفتاح ربط', pos:1 }, { name:'حبل', pos:2 },
-    { name:'سكين', pos:3 }, { name:'مطرقة', pos:4 }, { name:'عتلة', pos:5 }
+    { name:'سم', img:'weapon_0.png' }, { name:'مفتاح ربط', img:'weapon_1.png' }, { name:'حبل', img:'weapon_2.png' },
+    { name:'سكين', img:'weapon_3.png' }, { name:'مطرقة', img:'weapon_4.png' }, { name:'عتلة', img:'weapon_5.png' }
   ],
   place: [
-    { name:'المطبخ', pos:0 }, { name:'المكتبة', pos:1 }, { name:'الحديقة', pos:2 },
-    { name:'العلية', pos:3 }, { name:'غرفة الطعام', pos:4 }, { name:'القبو', pos:5 }
+    { name:'المطبخ', img:'place_0.png' }, { name:'المكتبة', img:'place_1.png' }, { name:'الحديقة', img:'place_2.png' },
+    { name:'العلية', img:'place_3.png' }, { name:'غرفة الطعام', img:'place_4.png' }, { name:'القبو', img:'place_5.png' }
   ]
 };
 
@@ -249,8 +231,8 @@ function createCardHTML(card, hidden=false) {
   if (hidden) {
     return `<div class="real-card hidden">❓</div>`;
   }
-  const bgClass = `bg-${card.type}`;
-  return `<div class="real-card ${bgClass} pos-${card.pos}"></div>`;
+  // استخدام اسم الصورة مباشرة
+  return `<div class="real-card" style="background-image: url('${card.img}');"></div>`;
 }
 
 function renderSolution() {
@@ -259,7 +241,7 @@ function renderSolution() {
   ['criminal','victim','weapon','place'].forEach(key => {
     const card = state.solution[key];
     const html = state.gameOver 
-      ? createCardHTML({type:key, ...card}) 
+      ? createCardHTML({img: card.img}) 
       : createCardHTML(null, true);
     el.insertAdjacentHTML('beforeend', html);
   });
@@ -272,7 +254,7 @@ function renderHand() {
   if (!p) return;
   p.hand.forEach((c) => {
     el.insertAdjacentHTML('beforeend', `
-      <div class="hand-card bg-${c.type} pos-${c.pos}" title="${c.name}"></div>
+      <div class="hand-card" style="background-image: url('${c.img}');" title="${c.name}"></div>
     `);
   });
 }
@@ -453,7 +435,7 @@ function doQuestionOne(targetIdx, type, value) {
   
   if (has) {
     log(`❓ ${me.name} سأل ${target.name} عن ${value} → نعم.`, 'ask');
-    showModal('نعم!', `<p>${target.name} يملك هذه البطاقة:</p><div class="cards-row">${createCardHTML({type, ...has})}</div>`);
+    showModal('نعم!', `<p>${target.name} يملك هذه البطاقة:</p><div class="cards-row">${createCardHTML(has)}</div>`);
   } else {
     log(`❓ ${me.name} سأل ${target.name} عن ${value} → لا.`, 'ask');
     showModal('لا', `<p>${target.name} لا يملك هذه البطاقة.</p>`);
