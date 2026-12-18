@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لعبة التحقيق — بطاقات الإجراءات</title>
+<title>لعبة التحقيق — حصانة دفاعية فورية</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
   body { margin: 0; padding: 16px; background: radial-gradient(circle at top, #1e293b, #0f172a); color: #e2e8f0; min-height: 100vh; }
   h1 { text-align: center; color: #fbbf24; margin: 0 0 16px; }
-  .panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 14px; max-width: 1000px; margin-inline: auto; }
+  .panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 14px; max-width: 1020px; margin-inline: auto; }
   .section-title { color: #fbbf24; font-size: 14px; margin-bottom: 10px; font-weight: bold; }
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
   input, select { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; }
@@ -17,9 +17,9 @@
   button:hover:not(:disabled) { background: #f59e0b; }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
   button.secondary { background: #334155; color: #f8fafc; border: 1px solid #475569; }
-  button.secondary:hover:not(:disabled) { background: #475569; }
   button.violet { background: #8b5cf6; color: #fff; }
-  button.violet:hover:not(:disabled) { background: #7c3aed; }
+  button.emerald { background: #10b981; color: #052e16; }
+  button.shield { background: #0ea5e9; color: #082f49; }
 
   .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
   .top-toolbar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
@@ -29,78 +29,51 @@
   .chip.active { border-color: #38bdf8; color: #38bdf8; }
   .chip.out { opacity: 0.5; text-decoration: line-through; }
 
-  /* بطاقات الأدلة والهدف */
   .real-card { width: 100%; aspect-ratio: 2/3; border-radius: 10px; background-color: #fdfbf7; background-size: cover; background-position: center; border: 2px solid #475569; }
   .real-card.hidden { background: repeating-linear-gradient(45deg, #1e293b, #1e293b 8px, #334155 8px, #334155 16px); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #94a3b8; }
 
-  /* بطاقة الإجراء (نفس نسبة 2/3 وتصميم بطاقة حقيقية) */
   .proc-card-art {
-    width: 156px;
-    aspect-ratio: 2/3;
-    border-radius: 12px;
+    width: 162px; aspect-ratio: 2/3; border-radius: 12px;
     background: linear-gradient(160deg, #4c1d95 0%, #1e1b4b 58%, #0f172a 100%);
-    border: 2px solid #c4b5fd;
-    box-shadow: 0 12px 26px rgba(76, 29, 149, 0.45);
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    text-align: center;
-    cursor: pointer;
-    transition: transform 0.2s, border-color 0.2s;
-    position: relative;
-    overflow: hidden;
+    border: 2px solid #c4b5fd; box-shadow: 0 12px 26px rgba(76, 29, 149, 0.45);
+    padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+    align-items: center; text-align: center; cursor: pointer;
+    transition: transform 0.25s cubic-bezier(.22,1,.36,1), border-color 0.2s;
+    position: relative; overflow: hidden;
   }
-  .proc-card-art::before {
-    content: "";
-    position: absolute;
-    inset: 6px;
-    border: 1px solid rgba(233, 213, 255, 0.35);
-    border-radius: 8px;
-    pointer-events: none;
-  }
-  .proc-card-art:hover { transform: translateY(-5px) scale(1.03); border-color: #fbbf24; }
-  .proc-card-art .p-tag { font-size: 10px; letter-spacing: 0.4px; color: #ddd6fe; background: rgba(15, 23, 42, 0.65); padding: 2px 8px; border-radius: 999px; z-index: 1; }
-  .proc-card-art .p-emoji { font-size: 40px; line-height: 1; z-index: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45)); }
-  .proc-card-art .p-title { font-size: 15px; font-weight: bold; color: #fde68a; z-index: 1; }
-  .proc-card-art .p-desc { font-size: 11px; color: #ede9fe; line-height: 1.35; z-index: 1; }
+  .proc-card-art .p-tag { font-size: 10px; color: #ddd6fe; background: rgba(15, 23, 42, 0.7); padding: 2px 8px; border-radius: 999px; }
+  .proc-card-art .p-emoji { font-size: 38px; line-height: 1; }
+  .proc-card-art .p-title { font-size: 14px; font-weight: bold; color: #fde68a; }
+  .proc-card-art .p-desc { font-size: 10.5px; color: #ede9fe; line-height: 1.35; }
 
   .proc-stage { display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
-  .proc-back-slot { width: 156px; aspect-ratio: 2/3; border-radius: 12px; border: 2px dashed #7c3aed; background: rgba(46, 16, 101, 0.35); display: flex; align-items: center; justify-content: center; color: #c4b5fd; font-size: 12px; padding: 10px; text-align: center; }
+  .proc-back-slot { width: 162px; aspect-ratio: 2/3; border-radius: 12px; border: 2px dashed #7c3aed; background: rgba(46, 16, 101, 0.35); display: flex; align-items: center; justify-content: center; color: #c4b5fd; font-size: 12px; padding: 10px; text-align: center; }
 
-  /* البطاقات المحفوظة كبطاقات مصغرة */
   .saved-procs { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; align-items: flex-end; }
   .saved-card-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .saved-card-wrap .proc-card-art { width: 108px; padding: 8px; border-radius: 10px; }
+  .saved-card-wrap .proc-card-art { width: 112px; padding: 8px; border-radius: 10px; }
   .saved-card-wrap .proc-card-art .p-emoji { font-size: 26px; }
-  .saved-card-wrap .proc-card-art .p-title { font-size: 12px; }
+  .saved-card-wrap .proc-card-art .p-title { font-size: 11.5px; }
   .saved-card-wrap .proc-card-art .p-desc { display: none; }
   .saved-card-wrap button { padding: 5px 12px; font-size: 12px; background: #a78bfa; color: #1e1b4b; width: 100%; }
 
-  /* يد اللاعب المروحية + إعادة الترتيب */
-  .hand-stage { padding: 26px 12px 14px; overflow-x: auto; }
-  .hand-fan { display: flex; justify-content: center; align-items: flex-end; min-height: 225px; padding-bottom: 10px; }
-  .hand-slot { position: relative; width: 122px; flex: 0 0 122px; margin-inline-start: -34px; transition: transform 0.2s ease, z-index 0.2s ease; cursor: grab; user-select: none; }
-  .hand-slot:first-child { margin-inline-start: 0; }
-  .hand-slot.dragging { opacity: 0.5; cursor: grabbing; }
-  .hand-slot.drag-over { outline: 2px dashed #38bdf8; border-radius: 12px; }
-  .hand-card-wrap { transform: rotate(var(--rot, 0deg)) translateY(var(--lift, 0px)); transition: transform 0.2s ease; }
-  .hand-slot:hover { z-index: 40; }
-  .hand-slot:hover .hand-card-wrap { transform: rotate(0deg) translateY(-22px) scale(1.06); }
-  .hand-card-wrap .real-card { box-shadow: 0 10px 22px rgba(0,0,0,0.65); border-color: #64748b; }
-  .hand-slot:hover .real-card { border-color: #fbbf24; }
-  .swap-controls { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; z-index: 50; }
-  .hand-slot:hover .swap-controls { opacity: 1; }
+  .hand-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .hand-nav { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; }
+  .hand-nav input[type="range"] { flex: 1; accent-color: #fbbf24; cursor: pointer; }
+  .hand-viewport { overflow-x: auto; scroll-behavior: smooth; padding: 28px 18px 18px; border-radius: 12px; background: rgba(15, 23, 42, 0.45); border: 1px solid #334155; }
+  .hand-track { display: flex; align-items: flex-end; gap: 12px; min-height: 225px; width: max-content; margin-inline: auto; }
+  .hand-slot { position: relative; width: 126px; flex: 0 0 126px; cursor: grab; user-select: none; }
+  .hand-slot.focused .real-card { border-color: #fbbf24; transform: translateY(-12px); }
+  .swap-controls { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; opacity: 0; transition: opacity 0.18s; }
+  .hand-slot:hover .swap-controls, .hand-slot.focused .swap-controls { opacity: 1; }
   .mini-btn { padding: 3px 7px; font-size: 11px; border-radius: 6px; background: #0f172a; color: #fde68a; border: 1px solid #fbbf24; }
+  .card-label { text-align: center; font-size: 11px; color: #cbd5e1; margin-top: 6px; }
 
-  /* خانة الحل مصغرة جداً وفي الأسفل */
   .solution-panel { max-width: 420px; padding: 10px 14px; }
   .solution-grid { display: flex; gap: 6px; justify-content: center; flex-wrap: nowrap; }
   .solution-card-wrapper { width: 46px; }
   .solution-card-wrapper .real-card { border-radius: 6px; border-width: 1.5px; }
 
-  /* دفتر التحقيق بألوان كل فئة */
   .notebook-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; text-align: right; }
   .nb-col { background: #0f172a; border: 1px solid var(--cat-border, #334155); border-radius: 10px; padding: 10px; }
   .nb-col h4 { margin: 0 0 8px; color: var(--cat-color, #fbbf24); font-size: 13px; border-bottom: 1px solid var(--cat-border, #334155); padding-bottom: 5px; }
@@ -108,29 +81,22 @@
   .nb-col.cat-victim   { --cat-color: #38bdf8; --cat-border: #0369a1; --cat-bg: rgba(56, 189, 248, 0.14); }
   .nb-col.cat-weapon   { --cat-color: #fbbf24; --cat-border: #b45309; --cat-bg: rgba(251, 191, 36, 0.14); }
   .nb-col.cat-place    { --cat-color: #34d399; --cat-border: #047857; --cat-bg: rgba(52, 211, 153, 0.14); }
-
-  .nb-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; margin-bottom: 5px; border-radius: 6px; cursor: pointer; user-select: none; font-size: 13px; background: var(--cat-bg, #1e293b); border: 1px solid var(--cat-border, #334155); color: #f1f5f9; transition: 0.15s; }
-  .nb-item:hover { filter: brightness(1.15); }
-  .nb-item.eliminated { text-decoration: line-through; color: #fda4af; background: rgba(15, 23, 42, 0.85); border-color: #475569; opacity: 0.65; }
-  .nb-item.suspect { outline: 2px solid var(--cat-color, #fbbf24); font-weight: bold; }
+  .nb-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; margin-bottom: 5px; border-radius: 6px; cursor: pointer; font-size: 13px; background: var(--cat-bg); border: 1px solid var(--cat-border); }
+  .nb-item.eliminated { text-decoration: line-through; opacity: 0.6; }
+  .nb-item.suspect { outline: 2px solid var(--cat-color); font-weight: bold; }
 
   .log { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; max-height: 320px; overflow-y: auto; font-size: 13px; line-height: 1.7; text-align: right; }
-
-  /* نوافذ منبثقة */
   .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
   .modal { background: #1e293b; border: 2px solid #fbbf24; border-radius: 16px; padding: 20px; max-width: 780px; width: 100%; max-height: 88vh; overflow-y: auto; text-align: center; }
   .modal .cards-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
   .modal .cards-row .real-card { width: 150px; }
   .modal-zoom .real-card { width: 300px; max-width: 80vw; }
   .modal-zoom .proc-card-art { width: 220px; padding: 18px; }
-  .modal-zoom .proc-card-art .p-emoji { font-size: 56px; }
-  .modal-zoom .proc-card-art .p-title { font-size: 20px; }
-  .modal-zoom .proc-card-art .p-desc { font-size: 13px; }
 </style>
 </head>
 <body>
 
-<h1>🔍 لعبة التحقيق — بطاقات الإجراءات</h1>
+<h1>🔍 لعبة التحقيق</h1>
 
 <div id="lobby" class="panel">
   <div class="grid-2">
@@ -160,6 +126,7 @@
       <div class="btn-row" style="margin-top:0;">
         <button class="secondary" onclick="openNotebookModal()">📓 دفتر التحقيق</button>
         <button class="secondary" onclick="openLogModal()">📜 سجل الأحداث</button>
+        <button id="solveBtn" class="emerald" style="display:none;" onclick="openSolveModal()">⚖️ الجواب الكامل</button>
       </div>
       <div id="turnBanner" style="font-size:16px;font-weight:bold;color:#38bdf8;"></div>
     </div>
@@ -173,9 +140,16 @@
   </div>
 
   <div class="panel">
-    <div class="section-title">✋ يدك السرية (اسحب للتبديل أو استخدم الأسهم — اضغط للتكبير)</div>
-    <div class="hand-stage">
-      <div class="hand-fan" id="playerHand"></div>
+    <div class="hand-header">
+      <div class="section-title" style="margin:0;">✋ يدك السرية</div>
+      <div class="hand-nav">
+        <button class="mini-btn" onclick="stepHand(-1)">◀</button>
+        <input id="handScrubber" type="range" min="0" max="0" value="0" oninput="scrubHand(this.value)">
+        <button class="mini-btn" onclick="stepHand(1)">▶</button>
+      </div>
+    </div>
+    <div class="hand-viewport" id="handViewport" onscroll="syncScrubberFromScroll()">
+      <div class="hand-track" id="playerHand"></div>
     </div>
   </div>
 
@@ -207,33 +181,43 @@ const DATA = {
   ]
 };
 const TYPE_LABELS = { criminal:'المجرم', victim:'الضحية', weapon:'أداة الجريمة', place:'مكان الجريمة' };
+
 const PROC_TYPES = {
-  QUESTION_ONE: { title:'استجواب فردي', desc:'اسأل لاعباً واحداً عن فئة وعنصر محدد. إن كان لديه يظهره لك فقط.', emoji:'🗣️' },
-  QUESTION_ALL: { title:'استجواب جماعي', desc:'اسأل الجميع عن مكان معين. كل من يملكه يظهر للجميع.', emoji:'📢' },
-  SWAP:         { title:'تبديل الأوراق', desc:'بدّل بطاقة عشوائية من يدك مع لاعب آخر غير محصّن.', emoji:'🔄' },
-  INSPECT:      { title:'تفتيش', desc:'اختر لاعباً وشاهد بطاقة واحدة من يده سراً.', emoji:'🔍' },
-  ACCUSE:       { title:'اتهام مباشر', desc:'صح = فوز فوري، خطأ = خروج من اللعبة.', emoji:'⚖️' },
-  REVEAL:       { title:'كشف جزئي', desc:'اكشف بطاقة من يدك للجميع.', emoji:'👁️' },
-  STEAL:        { title:'سرقة معلومة', desc:'انظر لبطاقة عشوائية من يد لاعب آخر سراً.', emoji:'🕵️' },
-  IMMUNITY:     { title:'حصانة', desc:'محمي حتى يعود دورك القادم.', emoji:'🛡️' }
+  Q1_ALL:   { title:'استجواب فردي شامل', desc:'اسأل لاعباً واحداً عن بطاقة (مجرم/ضحية/أداة/مكان) محددة.', emoji:'🗣️', cats:['criminal','victim','weapon','place'], canSave:true },
+  Q1_CV:    { title:'استجواب فردي (شخص)', desc:'اسأل لاعباً واحداً عن (مجرم / ضحية).', emoji:'🕵️‍♀️', cats:['criminal','victim'], canSave:true },
+  Q1_WP:    { title:'استجواب فردي (دليل)', desc:'اسأل لاعباً واحداً عن (أداة / مكان).', emoji:'🧩', cats:['weapon','place'], canSave:true },
+  QA_ALL:   { title:'استجواب جماعي شامل', desc:'اسأل الجميع عن بطاقة معينة (مجرم/ضحية/أداة/مكان).', emoji:'📢', cats:['criminal','victim','weapon','place'], canSave:true },
+  QA_CV:    { title:'استجواب جماعي (شخص)', desc:'اسأل الجميع عن بطاقة معينة (مجرم / ضحية).', emoji:'📣', cats:['criminal','victim'], canSave:true },
+  QA_WP:    { title:'استجواب جماعي (دليل)', desc:'اسأل الجميع عن بطاقة معينة (أداة / مكان).', emoji:'📡', cats:['weapon','place'], canSave:true },
+  SWAP_ONE: { title:'تبديل بطاقة', desc:'بدّل بطاقة واحدة من يدك مع بطاقة عشوائية من لاعب آخر.', emoji:'🔄', canSave:true },
+  SWAP_ALL: { title:'تبديل كل الأوراق', desc:'بدّل كل بطاقاتك مع لاعب آخر.', emoji:'🃏', canSave:true },
+  INSPECT:  { title:'تفتيش', desc:'اختر لاعباً واطّلع على بطاقة واحدة من يده يختارها هو.', emoji:'🔍', canSave:true },
+  REVEAL:   { title:'كشف جزئي', desc:'اكشف بطاقة واحدة من يدك للجميع (فوري ولا يُحفظ).', emoji:'👁️', canSave:false },
+  IMMUNITY: { title:'حصانة', desc:'احفظها واستخدمها في أي وقت لتحصين نفسك من أي كشف.', emoji:'🛡️', canSave:true }
 };
-const PROC_DECK = ['QUESTION_ONE','QUESTION_ONE','QUESTION_ONE','QUESTION_ALL','QUESTION_ALL','SWAP','SWAP','INSPECT','INSPECT','ACCUSE','ACCUSE','REVEAL','STEAL','IMMUNITY'];
+
+const PROC_DECK = [
+  'Q1_ALL','Q1_ALL','Q1_CV','Q1_CV','Q1_WP','Q1_WP',
+  'QA_ALL','QA_CV','QA_WP',
+  'SWAP_ONE','SWAP_ONE','SWAP_ALL',
+  'INSPECT','INSPECT',
+  'REVEAL','REVEAL',
+  'IMMUNITY','IMMUNITY','IMMUNITY'
+];
 
 let peer = null, isHost = false, myId = null, connections = [];
-let hostState = { players: [], solution: {}, deck: [], currentPlayer: 0, currentProc: null, phase: 'lobby', gameOver: false, logs: [] };
+let hostState = { players: [], solution: {}, deck: [], currentPlayer: 0, currentProc: null, phase: 'idle', pendingInspect: null, pendingShield: null, gameOver: false, logs: [] };
+let shieldTimer = null;
 let clientView = null;
-let notebook = {};
-let handOrder = [];
-let draggedHandIdx = null;
-let activeModalType = null;
+let notebook = {}, handOrder = [], draggedHandIdx = null, focusedHandIdx = 0, activeModalType = null;
 
 const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const cardHtml = (c, hidden=false) => hidden ? `<div class="real-card hidden">❓</div>` : `<div class="real-card" style="background-image:url('${c?.img || ''}')"></div>`;
-const procCardHtml = (key, extraClass='') => {
+const procCardHtml = (key) => {
   const info = PROC_TYPES[key];
   if (!info) return '';
-  return `<div class="proc-card-art ${extraClass}" onclick="showProcZoom('${key}')" title="اضغط لتكبير بطاقة الإجراء">
-    <span class="p-tag">بطاقة إجراء</span>
+  return `<div class="proc-card-art" onclick="showProcZoom('${key}')">
+    <span class="p-tag">${info.canSave ? 'بطاقة إجراء' : 'إجراء فوري'}</span>
     <div class="p-emoji">${info.emoji}</div>
     <div class="p-title">${info.title}</div>
     <div class="p-desc">${info.desc}</div>
@@ -247,7 +231,7 @@ function createRoom() {
   peer = new Peer(code);
   peer.on('open', id => {
     myId = id;
-    hostState.players = [{ id, name, hand: [], savedProcs: [], immunity: false, out: false }];
+    hostState.players = [{ id, name, hand: [], savedProcs: [], out: false }];
     showLobby(code, true);
     setStatus('الغرفة جاهزة. شارك الرمز مع اللاعبين.');
   });
@@ -284,19 +268,34 @@ function showLobby(code, host) {
   renderLobbyPlayers(hostState.players);
 }
 function setStatus(t) { document.getElementById('lobbyStatus').textContent = t; }
-function renderLobbyPlayers(players) {
-  document.getElementById('lobbyPlayers').innerHTML = players.map(p => `<span class="chip">${p.name}</span>`).join('');
-}
+function renderLobbyPlayers(players) { document.getElementById('lobbyPlayers').innerHTML = players.map(p => `<span class="chip">${p.name}</span>`).join(''); }
 
 function handleHostMessage(conn, msg) {
   if (msg.type === 'JOIN' && hostState.phase === 'lobby') {
-    if (!hostState.players.some(p => p.id === msg.id)) {
-      hostState.players.push({ id: msg.id, name: msg.name, hand: [], savedProcs: [], immunity: false, out: false });
-    }
+    if (!hostState.players.some(p => p.id === msg.id)) hostState.players.push({ id: msg.id, name: msg.name, hand: [], savedProcs: [], out: false });
     broadcastLobby();
   } else if (msg.type === 'ACTION') {
     const idx = hostState.players.findIndex(p => p.id === msg.playerId);
-    if (idx !== hostState.currentPlayer || hostState.gameOver) return;
+    if (idx === -1 || hostState.gameOver) return;
+
+    if (hostState.phase === 'awaitingShield') {
+      const pend = hostState.pendingShield;
+      if (pend && pend.targetIdx === idx) {
+        clearTimeout(shieldTimer);
+        if (msg.payload.kind === 'USE_SHIELD') resolveShieldResponse(true);
+        else resolveShieldResponse(false);
+      }
+      return;
+    }
+
+    if (hostState.phase === 'awaitingInspect') {
+      if (hostState.pendingInspect && hostState.pendingInspect.targetIdx === idx && msg.payload.kind === 'INSPECT_PICK') {
+        resolveInspectPick(msg.payload.cardIdx);
+      }
+      return;
+    }
+
+    if (idx !== hostState.currentPlayer) return;
     executeActionOnHost(idx, msg.payload);
   }
 }
@@ -320,11 +319,13 @@ function hostStartGame() {
     DATA[k].filter(v => v.name !== hostState.solution[k].name).forEach(v => pool.push({ type:k, ...v }));
   }
   const deck = shuffle(pool);
-  hostState.players.forEach(p => { p.hand = []; p.savedProcs = []; p.immunity = false; p.out = false; });
+  hostState.players.forEach(p => { p.hand = []; p.savedProcs = []; p.out = false; });
   deck.forEach((c, i) => hostState.players[i % hostState.players.length].hand.push(c));
   hostState.deck = shuffle([...PROC_DECK]);
   hostState.currentPlayer = 0;
   hostState.currentProc = null;
+  hostState.pendingInspect = null;
+  hostState.pendingShield = null;
   hostState.phase = 'idle';
   hostState.gameOver = false;
   hostState.logs = ['🎬 بدأت اللعبة!'];
@@ -333,8 +334,63 @@ function hostStartGame() {
 
 function addLog(text) { hostState.logs.push(text); }
 
+function offerShieldOrRun(meIdx, targetIdx, reqType, payload, onProceed) {
+  const target = hostState.players[targetIdx];
+  const hasShield = target && target.savedProcs.includes('IMMUNITY');
+  if (!hasShield) { onProceed(); return; }
+
+  hostState.pendingShield = { askerIdx: meIdx, targetIdx, reqType, payload, onProceed };
+  hostState.phase = 'awaitingShield';
+  addLog(`🛡️ تم طلب كشف/تفاعل من ${target.name} — بانتظار قرار التحصين...`);
+  broadcastState();
+
+  clearTimeout(shieldTimer);
+  shieldTimer = setTimeout(() => {
+    if (hostState.phase === 'awaitingShield') resolveShieldResponse(false);
+  }, 8000);
+}
+
+function resolveShieldResponse(usedShield) {
+  const pend = hostState.pendingShield;
+  if (!pend) return;
+  const asker = hostState.players[pend.askerIdx];
+  const target = hostState.players[pend.targetIdx];
+  hostState.pendingShield = null;
+
+  if (usedShield) {
+    const sIdx = target.savedProcs.indexOf('IMMUNITY');
+    if (sIdx !== -1) target.savedProcs.splice(sIdx, 1);
+    addLog(`🛡️ ${target.name} استخدم بطاقة الحصانة وحجب الكشف عن ${asker.name}!`);
+    sendPrivateModal(asker.id, 'محصّن 🛡️', `<p>${target.name} حصّن نفسه ورفض الكشف.</p>`);
+    hostState.currentProc = null;
+    hostState.phase = 'idle';
+    advanceTurn();
+    broadcastState();
+  } else {
+    pend.onProceed();
+  }
+}
+
 function executeActionOnHost(meIdx, payload) {
   const me = hostState.players[meIdx];
+
+  if (payload.kind === 'FINAL_ANSWER') {
+    const s = hostState.solution;
+    if (payload.c===s.criminal.name && payload.v===s.victim.name && payload.w===s.weapon.name && payload.p===s.place.name) {
+      addLog(`🎉 ${me.name} قدّم الجواب الكامل الصحيح وفاز!`);
+      hostState.gameOver = true;
+      broadcastState();
+      broadcastModal('🎉 فوز!', `<p>الفائز هو <strong>${me.name}</strong>!</p>`);
+    } else {
+      me.out = true;
+      addLog(`❌ ${me.name} قدّم جواباً كاملاً خاطئاً وخرج من اللعبة.`);
+      hostState.currentProc = null;
+      hostState.phase = 'idle';
+      advanceTurn();
+      broadcastState();
+    }
+    return;
+  }
 
   if (payload.kind === 'DRAW') {
     if (!hostState.deck.length) hostState.deck = shuffle([...PROC_DECK]);
@@ -347,11 +403,13 @@ function executeActionOnHost(meIdx, payload) {
 
   if (payload.kind === 'SAVE_PROC') {
     if (hostState.phase !== 'procDrawn' || !hostState.currentProc) return;
-    const procKey = hostState.currentProc;
-    me.savedProcs.push(procKey);
+    const info = PROC_TYPES[hostState.currentProc];
+    if (!info.canSave) return;
+    const key = hostState.currentProc;
+    me.savedProcs.push(key);
     hostState.currentProc = null;
     hostState.phase = 'idle';
-    addLog(`💼 ${me.name} حفظ بطاقة إجراء (${PROC_TYPES[procKey].title}) لوقت لاحق.`);
+    addLog(`💼 ${me.name} حفظ بطاقة (${info.title}) لوقت لاحق.`);
     advanceTurn();
     broadcastState();
     return;
@@ -359,71 +417,91 @@ function executeActionOnHost(meIdx, payload) {
 
   if (payload.kind === 'USE_SAVED') {
     if (hostState.phase !== 'idle') return;
-    const idx = payload.savedIdx;
-    if (idx < 0 || idx >= me.savedProcs.length) return;
-    const [procKey] = me.savedProcs.splice(idx, 1);
-    hostState.currentProc = procKey;
+    const [key] = me.savedProcs.splice(payload.savedIdx, 1);
+    if (!key) return;
+    hostState.currentProc = key;
     hostState.phase = 'procDrawn';
-    addLog(`⚡ ${me.name} فعّل بطاقة إجراء محفوظة: ${PROC_TYPES[procKey].title}`);
+    addLog(`⚡ ${me.name} فعّل بطاقة محفوظة: ${PROC_TYPES[key].title}`);
     broadcastState();
     return;
   }
 
   const key = hostState.currentProc;
-  if (key === 'QUESTION_ONE') {
+  if (key === 'Q1_ALL' || key === 'Q1_CV' || key === 'Q1_WP') {
     const target = hostState.players[payload.targetIdx];
     if (!target || target.out) return;
-    const catLabel = TYPE_LABELS[payload.itemType] || payload.itemType;
-    const has = target.hand.find(c => c.type === payload.itemType && c.name === payload.value);
-    addLog(`❓ ${me.name} سأل ${target.name} عن (${catLabel}: ${payload.value}) → ${has ? 'نعم' : 'لا'}.`);
-    sendPrivateModal(me.id, has ? 'نعم!' : 'لا', has ? `<p>${target.name} يملك هذه البطاقة:</p><div class="cards-row">${cardHtml(has)}</div>` : `<p>${target.name} لا يملك هذه البطاقة.</p>`);
-  } else if (key === 'QUESTION_ALL') {
-    const holders = hostState.players.filter((p,i)=>i!==meIdx && !p.out && p.hand.some(c=>c.type==='place' && c.name===payload.value)).map(p=>p.name);
+    offerShieldOrRun(meIdx, payload.targetIdx, 'Q1', payload, () => {
+      const has = target.hand.find(c => c.type === payload.itemType && c.name === payload.value);
+      addLog(`❓ ${me.name} سأل ${target.name} عن (${TYPE_LABELS[payload.itemType]}: ${payload.value}) → ${has ? 'نعم' : 'لا'}.`);
+      sendPrivateModal(me.id, has ? 'نعم!' : 'لا', has ? `<p>${target.name} يملكها:</p><div class="cards-row">${cardHtml(has)}</div>` : `<p>${target.name} لا يملكها.</p>`);
+      hostState.currentProc = null; hostState.phase = 'idle'; advanceTurn(); broadcastState();
+    });
+    return;
+  }
+
+  if (key === 'QA_ALL' || key === 'QA_CV' || key === 'QA_WP') {
+    const holders = hostState.players.filter((p,i)=>i!==meIdx && !p.out && p.hand.some(c=>c.type===payload.itemType && c.name===payload.value)).map(p=>p.name);
     const txt = holders.length ? holders.join('، ') : 'لا أحد';
-    addLog(`📢 ${me.name} سأل الجميع عن ${payload.value} → ${txt}.`);
+    addLog(`📢 ${me.name} سأل الجميع عن (${TYPE_LABELS[payload.itemType]}: ${payload.value}) → ${txt}.`);
     broadcastModal('استجواب جماعي', `<p>أصحاب <strong>${payload.value}</strong>: ${txt}</p>`);
-  } else if (key === 'SWAP') {
+  } else if (key === 'SWAP_ONE' || key === 'SWAP_ALL') {
     const target = hostState.players[payload.targetIdx];
-    if (!target || target.out || target.immunity || !me.hand.length || !target.hand.length) {
-      addLog(`🔄 تعذّر تبديل الأوراق لـ ${me.name}.`);
-    } else {
-      const i1 = Math.floor(Math.random()*me.hand.length), i2 = Math.floor(Math.random()*target.hand.length);
-      const tmp = me.hand[i1]; me.hand[i1] = target.hand[i2]; target.hand[i2] = tmp;
-      addLog(`🔄 ${me.name} بدّل بطاقة مع ${target.name}.`);
-      sendPrivateModal(me.id, 'تم التبديل', `<p>حصلت على بطاقة جديدة من ${target.name}:</p><div class="cards-row">${cardHtml(me.hand[i1])}</div>`);
+    if (!target || target.out) { addLog(`🔄 تعذّر التبديل.`); }
+    else {
+      offerShieldOrRun(meIdx, payload.targetIdx, key, payload, () => {
+        if (key === 'SWAP_ONE' && me.hand.length && target.hand.length) {
+          const i1 = Math.floor(Math.random()*me.hand.length), i2 = Math.floor(Math.random()*target.hand.length);
+          const tmp = me.hand[i1]; me.hand[i1] = target.hand[i2]; target.hand[i2] = tmp;
+          addLog(`🔄 ${me.name} بدّل بطاقة واحدة مع ${target.name}.`);
+          sendPrivateModal(me.id, 'تم التبديل', `<div class="cards-row">${cardHtml(me.hand[i1])}</div>`);
+        } else if (key === 'SWAP_ALL') {
+          const tmp = me.hand; me.hand = target.hand; target.hand = tmp;
+          addLog(`🃏 ${me.name} بدّل كل أوراقه مع ${target.name}.`);
+        }
+        hostState.currentProc = null; hostState.phase = 'idle'; advanceTurn(); broadcastState();
+      });
+      return;
     }
-  } else if (key === 'INSPECT' || key === 'STEAL') {
+  } else if (key === 'INSPECT') {
     const target = hostState.players[payload.targetIdx];
-    if (!target || target.out || !target.hand.length) {
-      addLog(`${key==='STEAL'?'🕵️':'🔍'} لا توجد بطاقات متاحة لدى الهدف.`);
-    } else {
-      const card = target.hand[Math.floor(Math.random()*target.hand.length)];
-      addLog(`${key==='STEAL'?'🕵️':'🔍'} ${me.name} راقب يد ${target.name} سراً.`);
-      sendPrivateModal(me.id, 'معلومة سرية', `<p>من يد ${target.name}:</p><div class="cards-row">${cardHtml(card)}</div>`);
+    if (!target || target.out || !target.hand.length) { addLog(`🔍 لا توجد بطاقات متاحة للتفتيش.`); }
+    else {
+      offerShieldOrRun(meIdx, payload.targetIdx, 'INSPECT', payload, () => {
+        hostState.pendingInspect = { askerIdx: meIdx, targetIdx: payload.targetIdx };
+        hostState.phase = 'awaitingInspect';
+        addLog(`🔍 ${me.name} يفتّش ${target.name} — بانتظار اختيار بطاقة...`);
+        broadcastState();
+      });
+      return;
     }
   } else if (key === 'REVEAL') {
     const card = me.hand[payload.cardIdx];
     if (card) {
-      addLog(`👁️ ${me.name} كشف ${card.name}.`);
-      broadcastModal('كشف علني', `<p>${me.name} كشف:</p><div class="cards-row">${cardHtml(card)}</div>`);
+      addLog(`👁️ ${me.name} كشف ${card.name} للجميع.`);
+      broadcastModal('كشف جزئي', `<p>${me.name} كشف:</p><div class="cards-row">${cardHtml(card)}</div>`);
     }
   } else if (key === 'IMMUNITY') {
-    me.immunity = true;
-    addLog(`🛡️ ${me.name} حصل على حصانة حتى يعود دوره القادم.`);
-  } else if (key === 'ACCUSE') {
-    const s = hostState.solution;
-    if (payload.c===s.criminal.name && payload.v===s.victim.name && payload.w===s.weapon.name && payload.p===s.place.name) {
-      addLog(`🎉 ${me.name} اتهم بشكل صحيح وفاز!`);
-      hostState.gameOver = true;
-      broadcastState();
-      broadcastModal('🎉 فوز!', `<p>الفائز هو <strong>${me.name}</strong>!</p>`);
-      return;
-    } else {
-      me.out = true;
-      addLog(`❌ ${me.name} اتهم خطأً وخرج من اللعبة.`);
-    }
+    me.savedProcs.push('IMMUNITY');
+    addLog(`🛡️ ${me.name} أضاف بطاقة حصانة إلى محفوظاته لاستخدامها عند أي طلب كشف.`);
   }
 
+  hostState.currentProc = null;
+  hostState.phase = 'idle';
+  advanceTurn();
+  broadcastState();
+}
+
+function resolveInspectPick(cardIdx) {
+  const pend = hostState.pendingInspect;
+  if (!pend) return;
+  const asker = hostState.players[pend.askerIdx];
+  const target = hostState.players[pend.targetIdx];
+  const card = target.hand[cardIdx] || target.hand[0];
+  if (card) {
+    addLog(`🔍 ${target.name} اختار بطاقة ليُريها لـ ${asker.name}.`);
+    sendPrivateModal(asker.id, 'نتيجة التفتيش', `<p>اختار ${target.name} أن يريك:</p><div class="cards-row">${cardHtml(card)}</div>`);
+  }
+  hostState.pendingInspect = null;
   hostState.currentProc = null;
   hostState.phase = 'idle';
   advanceTurn();
@@ -436,21 +514,28 @@ function advanceTurn() {
     hostState.currentPlayer = (hostState.currentPlayer + 1) % hostState.players.length;
     tries++;
   } while (hostState.players[hostState.currentPlayer].out && tries < hostState.players.length);
-
-  const nextP = hostState.players[hostState.currentPlayer];
-  if (nextP && !nextP.out && nextP.immunity) nextP.immunity = false;
   if (!hostState.players.some(p => !p.out)) hostState.gameOver = true;
 }
 
 function buildViewFor(playerId) {
   const idx = hostState.players.findIndex(p => p.id === playerId);
+  const pendI = hostState.pendingInspect;
+  const pendS = hostState.pendingShield;
   return {
     myIndex: idx,
-    players: hostState.players.map((p,i) => ({ name:p.name, immunity:p.immunity, out:p.out, count:p.hand.length, savedCount:p.savedProcs.length, isCurrent:i===hostState.currentPlayer })),
+    players: hostState.players.map((p,i) => ({
+      name: p.name, out: p.out, count: p.hand.length,
+      savedCount: p.savedProcs.length, shieldCount: p.savedProcs.filter(x=>x==='IMMUNITY').length,
+      isCurrent: i === hostState.currentPlayer
+    })),
     myHand: idx >= 0 ? hostState.players[idx].hand : [],
     mySavedProcs: idx >= 0 ? hostState.players[idx].savedProcs : [],
     currentProc: hostState.currentProc,
     phase: hostState.phase,
+    isShieldTarget: Boolean(pendS && pendS.targetIdx === idx),
+    shieldAskerName: pendS ? hostState.players[pendS.askerIdx]?.name : '',
+    isInspectTarget: Boolean(pendI && pendI.targetIdx === idx),
+    inspectAskerName: pendI ? hostState.players[pendI.askerIdx]?.name : '',
     gameOver: hostState.gameOver,
     solution: hostState.gameOver ? hostState.solution : null,
     logs: hostState.logs
@@ -460,11 +545,8 @@ function buildViewFor(playerId) {
 function broadcastState() {
   const myView = buildViewFor(myId);
   renderGame(myView);
-  connections.forEach(c => {
-    if (c.open && c.peer) c.send({ type: 'STATE', view: buildViewFor(c.peer) });
-  });
+  connections.forEach(c => { if (c.open && c.peer) c.send({ type: 'STATE', view: buildViewFor(c.peer) }); });
 }
-
 function sendPrivateModal(playerId, title, html) {
   if (playerId === myId) return showModal(title, html);
   const c = connections.find(x => x.peer === playerId);
@@ -474,119 +556,124 @@ function broadcastModal(title, html) {
   showModal(title, html);
   connections.forEach(c => c.open && c.send({ type: 'MODAL', title, html }));
 }
-
 function handleClientMessage(msg) {
   if (msg.type === 'LOBBY') renderLobbyPlayers(msg.players);
   if (msg.type === 'STATE') renderGame(msg.view);
   if (msg.type === 'MODAL') showModal(msg.title, msg.html);
 }
-
 function sendAction(payload) {
-  if (isHost) executeActionOnHost(hostState.currentPlayer, payload);
-  else connections[0]?.send({ type: 'ACTION', playerId: myId, payload });
+  if (isHost) {
+    if (payload.kind === 'INSPECT_PICK') resolveInspectPick(payload.cardIdx);
+    else if (payload.kind === 'USE_SHIELD') { clearTimeout(shieldTimer); resolveShieldResponse(true); }
+    else if (payload.kind === 'SKIP_SHIELD') { clearTimeout(shieldTimer); resolveShieldResponse(false); }
+    else executeActionOnHost(hostState.currentPlayer, payload);
+  } else {
+    connections[0]?.send({ type: 'ACTION', playerId: myId, payload });
+  }
 }
 
-/* ============ دفتر التحقيق (نافذة منفصلة + ألوان الفئات) ============ */
+/* ============ دفتر التحقيق والسجل ============ */
 function toggleNotebook(key) {
   const cur = notebook[key] || '';
-  if (cur === '') notebook[key] = 'eliminated';
-  else if (cur === 'eliminated') notebook[key] = 'suspect';
-  else notebook[key] = '';
+  notebook[key] = cur === '' ? 'eliminated' : cur === 'eliminated' ? 'suspect' : '';
   if (activeModalType === 'notebook') openNotebookModal();
 }
-
 function buildNotebookHtml() {
   return `<div class="notebook-grid">` + ['criminal', 'victim', 'weapon', 'place'].map(cat => {
     const itemsHtml = DATA[cat].map(item => {
       const key = `${cat}:${item.name}`;
       const st = notebook[key] || '';
       const icon = st === 'eliminated' ? '❌' : st === 'suspect' ? '⭐' : '⬜';
-      return `<div class="nb-item ${st}" onclick="toggleNotebook('${key}')">
-        <span>${item.name}</span><span>${icon}</span>
-      </div>`;
+      return `<div class="nb-item ${st}" onclick="toggleNotebook('${key}')"><span>${item.name}</span><span>${icon}</span></div>`;
     }).join('');
     return `<div class="nb-col cat-${cat}"><h4>${TYPE_LABELS[cat]}</h4>${itemsHtml}</div>`;
   }).join('') + `</div>`;
 }
-
-function openNotebookModal() {
-  activeModalType = 'notebook';
-  showModal('📓 دفتر التحقيق (اضغط للشطب ❌ أو التمييز ⭐)', buildNotebookHtml(), false, 'notebook');
-}
-
+function openNotebookModal() { activeModalType = 'notebook'; showModal('📓 دفتر التحقيق', buildNotebookHtml(), false, 'notebook'); }
 function openLogModal() {
   activeModalType = 'log';
   const logs = clientView?.logs || [];
-  const html = `<div class="log">${logs.map(l => `<div>${l}</div>`).join('')}</div>`;
-  showModal('📜 سجل الأحداث', html, false, 'log');
+  showModal('📜 سجل الأحداث', `<div class="log">${logs.map(l=>`<div>${l}</div>`).join('')}</div>`, false, 'log');
+}
+function openSolveModal() {
+  const sel = (opts, id) => `<select id="${id}">${opts.map(o=>`<option value="${o.name}">${o.name}</option>`).join('')}</select>`;
+  showModal('⚖️ تقديم الجواب الكامل', `
+    <div class="grid-2">
+      <div><label>المجرم</label>${sel(DATA.criminal,'ansC')}</div>
+      <div><label>الضحية</label>${sel(DATA.victim,'ansV')}</div>
+      <div><label>الأداة</label>${sel(DATA.weapon,'ansW')}</div>
+      <div><label>المكان</label>${sel(DATA.place,'ansP')}</div>
+    </div>
+    <div class="btn-row" style="justify-content:center;margin-top:14px;">
+      <button class="emerald" onclick="sendAction({kind:'FINAL_ANSWER',c:ansC.value,v:ansV.value,w:ansW.value,p:ansP.value});closeModal();">تأكيد الجواب</button>
+    </div>
+  `);
 }
 
-/* ============ يد اللاعب المروحية + التبديل ============ */
+/* ============ اليد ============ */
 function syncHandOrder(hand) {
   const keys = hand.map((c, i) => `${c.type}:${c.name}#${i}`);
-  const currentSet = new Set(keys);
-  const matches = handOrder.length === keys.length && handOrder.every(k => currentSet.has(k));
-  if (!matches) handOrder = keys;
+  const set = new Set(keys);
+  if (handOrder.length !== keys.length || !handOrder.every(k => set.has(k))) handOrder = keys;
+  if (focusedHandIdx >= handOrder.length) focusedHandIdx = Math.max(0, handOrder.length - 1);
 }
-
 function moveHandCard(fromIdx, toIdx) {
   if (toIdx < 0 || toIdx >= handOrder.length || fromIdx === toIdx) return;
   const [moved] = handOrder.splice(fromIdx, 1);
   handOrder.splice(toIdx, 0, moved);
-  renderHandFan(clientView?.myHand || []);
+  focusedHandIdx = toIdx;
+  renderHandTrack(clientView?.myHand || []);
 }
-
-function renderHandFan(hand) {
+function renderHandTrack(hand) {
   const el = document.getElementById('playerHand');
+  const scrubber = document.getElementById('handScrubber');
   if (!el) return;
   syncHandOrder(hand);
-
   const mapByKey = new Map(hand.map((c, i) => [`${c.type}:${c.name}#${i}`, c]));
-  const orderedCards = handOrder.map(k => ({ key: k, card: mapByKey.get(k) })).filter(x => x.card);
-  const n = orderedCards.length;
-  const mid = (n - 1) / 2;
+  const ordered = handOrder.map(k => ({ key: k, card: mapByKey.get(k) })).filter(x => x.card);
+  scrubber.max = Math.max(0, ordered.length - 1);
+  scrubber.value = Math.min(focusedHandIdx, Math.max(0, ordered.length - 1));
 
-  el.innerHTML = orderedCards.map((entry, idx) => {
-    const offset = idx - mid;
-    const rot = (offset * 4.5).toFixed(1);
-    const lift = (Math.abs(offset) * 5).toFixed(0);
-    return `
-      <div class="hand-slot" draggable="true" data-idx="${idx}"
-           ondragstart="onHandDragStart(event, ${idx})"
-           ondragover="onHandDragOver(event)"
-           ondrop="onHandDrop(event, ${idx})"
-           ondragend="onHandDragEnd()">
-        <div class="hand-card-wrap" style="--rot:${rot}deg; --lift:${lift}px;">
-          <div class="hand-card real-card" style="background-image:url('${entry.card.img}')" onclick="showZoom('${entry.card.img}','${entry.card.name}')"></div>
-        </div>
-        <div class="swap-controls">
-          <button class="mini-btn" onclick="event.stopPropagation(); moveHandCard(${idx}, ${idx - 1})" ${idx === 0 ? 'disabled' : ''}>◀</button>
-          <button class="mini-btn" onclick="event.stopPropagation(); moveHandCard(${idx}, ${idx + 1})" ${idx === n - 1 ? 'disabled' : ''}>▶</button>
-        </div>
+  el.innerHTML = ordered.map((entry, idx) => `
+    <div class="hand-slot ${idx === focusedHandIdx ? 'focused' : ''}" draggable="true"
+         ondragstart="draggedHandIdx=${idx}" ondragover="event.preventDefault()"
+         ondrop="event.preventDefault();if(draggedHandIdx!==null&&draggedHandIdx!==${idx})moveHandCard(draggedHandIdx,${idx})"
+         onclick="focusCard(${idx})">
+      <div class="real-card" style="background-image:url('${entry.card.img}')" ondblclick="event.stopPropagation();showZoom('${entry.card.img}','${entry.card.name}')"></div>
+      <div class="card-label">${entry.card.name}</div>
+      <div class="swap-controls">
+        <button class="mini-btn" onclick="event.stopPropagation();moveHandCard(${idx},${idx-1})" ${idx===0?'disabled':''}>◀</button>
+        <button class="mini-btn" onclick="event.stopPropagation();showZoom('${entry.card.img}','${entry.card.name}')">🔍</button>
+        <button class="mini-btn" onclick="event.stopPropagation();moveHandCard(${idx},${idx+1})" ${idx===ordered.length-1?'disabled':''}>▶</button>
       </div>
-    `;
-  }).join('');
+    </div>
+  `).join('');
 }
-
-function onHandDragStart(e, idx) { draggedHandIdx = idx; e.currentTarget.classList.add('dragging'); }
-function onHandDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
-function onHandDrop(e, idx) {
-  e.preventDefault();
-  e.currentTarget.classList.remove('drag-over');
-  if (draggedHandIdx !== null && draggedHandIdx !== idx) moveHandCard(draggedHandIdx, idx);
+function focusCard(idx) {
+  focusedHandIdx = idx;
+  const slot = document.querySelectorAll('#playerHand .hand-slot')[idx];
+  if (slot) slot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  renderHandTrack(clientView?.myHand || []);
 }
-function onHandDragEnd() {
-  draggedHandIdx = null;
-  document.querySelectorAll('.hand-slot').forEach(s => s.classList.remove('dragging', 'drag-over'));
+function scrubHand(val) { focusCard(+val); }
+function stepHand(delta) { focusCard(Math.min(Math.max(0, handOrder.length - 1), Math.max(0, focusedHandIdx + delta))); }
+function syncScrubberFromScroll() {
+  const vp = document.getElementById('handViewport');
+  const slots = document.querySelectorAll('#playerHand .hand-slot');
+  if (!vp || !slots.length) return;
+  const center = vp.scrollLeft + vp.clientWidth / 2;
+  let best = 0, bestDist = Infinity;
+  slots.forEach((s, i) => { const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - center); if (d < bestDist) { bestDist = d; best = i; } });
+  focusedHandIdx = best;
+  document.getElementById('handScrubber').value = best;
 }
 
 /* ============ رسم اللعبة ============ */
-function syncQuestionValues() {
-  const typeSel = document.getElementById('qType');
-  const valSel = document.getElementById('qVal');
+function syncQuestionValues(selectId='qVal', typeId='qType') {
+  const typeSel = document.getElementById(typeId);
+  const valSel = document.getElementById(selectId);
   if (!typeSel || !valSel) return;
-  const items = DATA[typeSel.value] || DATA.criminal;
-  valSel.innerHTML = items.map(v => `<option value="${v.name}">${v.name}</option>`).join('');
+  valSel.innerHTML = (DATA[typeSel.value] || DATA.criminal).map(v => `<option value="${v.name}">${v.name}</option>`).join('');
 }
 
 function renderGame(view) {
@@ -598,56 +685,50 @@ function renderGame(view) {
   const me = view.players[view.myIndex];
   const isMyTurn = Boolean(cur && me && cur === me && !me.out && !view.gameOver);
 
-  document.getElementById('turnBanner').textContent = view.gameOver
-    ? '🏁 انتهت اللعبة'
-    : `🎯 الدور الحالي: ${cur?.name || ''} ${isMyTurn ? '(دورك!)' : ''}`;
+  document.getElementById('solveBtn').style.display = (isMyTurn && view.phase === 'idle') ? 'inline-block' : 'none';
+  document.getElementById('turnBanner').textContent = view.gameOver ? '🏁 انتهت اللعبة' : `🎯 الدور الحالي: ${cur?.name || ''} ${isMyTurn ? '(دورك!)' : ''}`;
 
   document.getElementById('gamePlayers').innerHTML = view.players
-    .map(p => `<span class="chip ${p.isCurrent?'active':''} ${p.out?'out':''}">${p.name} (${p.count}) ${p.savedCount?`💼${p.savedCount}`:''} ${p.immunity?'🛡️':''}</span>`)
+    .map(p => `<span class="chip ${p.isCurrent?'active':''} ${p.out?'out':''}">${p.name} (${p.count}) ${p.savedCount?`💼${p.savedCount}`:''} ${p.shieldCount?`🛡️${p.shieldCount}`:''}</span>`)
     .join('');
 
-  const solEl = document.getElementById('solutionGrid');
-  solEl.innerHTML = ['criminal','victim','weapon','place']
-    .map(k => `<div class="solution-card-wrapper">${cardHtml(view.solution?.[k], !view.gameOver)}</div>`)
-    .join('');
+  document.getElementById('solutionGrid').innerHTML = ['criminal','victim','weapon','place']
+    .map(k => `<div class="solution-card-wrapper">${cardHtml(view.solution?.[k], !view.gameOver)}</div>`).join('');
 
-  renderHandFan(view.myHand || []);
+  renderHandTrack(view.myHand || []);
 
-  // بطاقات الإجراءات المحفوظة
   const savedSec = document.getElementById('savedProcsSection');
-  const savedList = document.getElementById('savedProcsList');
   const saved = view.mySavedProcs || [];
   if (saved.length > 0) {
     savedSec.style.display = 'block';
-    savedList.innerHTML = saved.map((key, idx) => {
-      const canUse = isMyTurn && view.phase === 'idle';
-      return `<div class="saved-card-wrap">
-        ${procCardHtml(key)}
-        <button onclick="sendAction({kind:'USE_SAVED',savedIdx:${idx}})" ${canUse ? '' : 'disabled'}>لعب</button>
-      </div>`;
+    document.getElementById('savedProcsList').innerHTML = saved.map((key, idx) => {
+      const canUse = isMyTurn && view.phase === 'idle' && key !== 'IMMUNITY';
+      return `<div class="saved-card-wrap">${procCardHtml(key)}${key === 'IMMUNITY' ? '<button disabled>دفاع تلقائي عند الطلب</button>' : `<button onclick="sendAction({kind:'USE_SAVED',savedIdx:${idx}})" ${canUse?'':'disabled'}>لعب</button>`}</div>`;
     }).join('');
-  } else {
-    savedSec.style.display = 'none';
-  }
+  } else savedSec.style.display = 'none';
 
-  // منطقة بطاقة الإجراء (ظهر البطاقة عند الانتظار، ووجه البطاقة عند السحب)
   const procEl = document.getElementById('procArea');
   const actEl = document.getElementById('actionButtons');
   actEl.innerHTML = '';
 
-  if (view.currentProc && PROC_TYPES[view.currentProc]) {
+  if (view.phase === 'awaitingShield' && view.isShieldTarget) {
+    procEl.innerHTML = `<div class="proc-stage"><div class="proc-card-art"><span class="p-tag">دفاع فوري</span><div class="p-emoji">🛡️</div><div class="p-title">تحصين ضد الكشف</div><div class="p-desc">طلب ${view.shieldAskerName} كشفاً منك. هل تريد استخدام الحصانة؟</div></div></div>`;
+    actEl.innerHTML = `<button class="shield" onclick="sendAction({kind:'USE_SHIELD'})">🛡️ تحصين الآن</button><button class="secondary" onclick="sendAction({kind:'SKIP_SHIELD'})">عدم التحصين</button>`;
+  } else if (view.phase === 'awaitingInspect' && view.isInspectTarget) {
+    procEl.innerHTML = `<div class="proc-stage"><div class="proc-card-art"><span class="p-tag">تفتيش</span><div class="p-emoji">🔍</div><div class="p-title">اختر بطاقة</div><div class="p-desc">يريد ${view.inspectAskerName} رؤية بطاقة من يدك.</div></div></div>`;
+    actEl.innerHTML = view.myHand.map((c,i)=>`<button class="secondary" onclick="sendAction({kind:'INSPECT_PICK',cardIdx:${i}})">${TYPE_LABELS[c.type]}: ${c.name}</button>`).join('');
+  } else if (view.currentProc && PROC_TYPES[view.currentProc]) {
     procEl.innerHTML = `<div class="proc-stage">${procCardHtml(view.currentProc)}</div>`;
   } else if (!view.gameOver) {
     procEl.innerHTML = `<div class="proc-stage"><div class="proc-back-slot">🎴 رزمة بطاقات الإجراءات</div></div>`;
-  } else {
-    procEl.innerHTML = '';
-  }
+  } else procEl.innerHTML = '';
 
-  if (isMyTurn) {
-    if (view.phase === 'idle') {
-      actEl.innerHTML = `<button onclick="sendAction({kind:'DRAW'})">🎴 اسحب بطاقة إجراء</button>`;
-    } else if (view.phase === 'procDrawn') {
-      buildActionForm(view);
+  if (isMyTurn && view.phase === 'idle') {
+    actEl.innerHTML = `<button onclick="sendAction({kind:'DRAW'})">🎴 اسحب بطاقة إجراء</button>`;
+  } else if (isMyTurn && view.phase === 'procDrawn') {
+    buildActionForm(view);
+    const info = PROC_TYPES[view.currentProc];
+    if (info && info.canSave) {
       const saveBtn = document.createElement('button');
       saveBtn.className = 'violet';
       saveBtn.textContent = '💼 حفظ البطاقة لوقت لاحق';
@@ -658,78 +739,46 @@ function renderGame(view) {
 
   if (activeModalType === 'log') {
     const modalLog = document.querySelector('#modalRoot .log');
-    if (modalLog) {
-      modalLog.innerHTML = view.logs.map(l => `<div>${l}</div>`).join('');
-      modalLog.scrollTop = 999999;
-    }
+    if (modalLog) { modalLog.innerHTML = view.logs.map(l=>`<div>${l}</div>`).join(''); modalLog.scrollTop = 999999; }
   }
 }
 
 function buildActionForm(view) {
   const actEl = document.getElementById('actionButtons');
   const k = view.currentProc;
+  const info = PROC_TYPES[k];
   const others = view.players.map((p,i)=>({p,i})).filter(x=>x.i!==view.myIndex && !x.p.out);
   const sel = (opts, id, extra='') => `<select id="${id}" ${extra}>${opts.map(o=>`<option value="${o.val}">${o.label}</option>`).join('')}</select>`;
 
-  if (k === 'QUESTION_ONE') {
-    const typeOpts = [
-      { val: 'criminal', label: TYPE_LABELS.criminal },
-      { val: 'victim',   label: TYPE_LABELS.victim },
-      { val: 'weapon',   label: TYPE_LABELS.weapon },
-      { val: 'place',    label: TYPE_LABELS.place }
-    ];
-    actEl.innerHTML = `
-      ${sel(others.map(x=>({val:x.i,label:x.p.name})),'qTarget')}
-      ${sel(typeOpts,'qType','onchange="syncQuestionValues()"')}
-      ${sel(DATA.criminal.map(v=>({val:v.name,label:v.name})),'qVal')}
-      <button onclick="sendAction({kind:'QUESTION_ONE',targetIdx:+qTarget.value,itemType:qType.value,value:qVal.value})">تنفيذ الاستجواب</button>
-    `;
-    syncQuestionValues();
-  } else if (k === 'QUESTION_ALL') {
-    actEl.innerHTML = `${sel(DATA.place.map(v=>({val:v.name,label:v.name})),'qaVal')}<button onclick="sendAction({kind:'QUESTION_ALL',value:qaVal.value})">اسأل الجميع</button>`;
-  } else if (k === 'SWAP' || k === 'INSPECT' || k === 'STEAL') {
-    const targets = k==='SWAP' ? others.filter(x=>!x.p.immunity && x.p.count > 0) : others.filter(x=>x.p.count > 0);
-    if (!targets.length) {
-      actEl.innerHTML = `<button onclick="sendAction({kind:k,targetIdx:-1})">تخطي (لا يوجد هدف متاح)</button>`;
-      return;
-    }
-    actEl.innerHTML = `${sel(targets.map(x=>({val:x.i,label:x.p.name})),'tIdx')}<button onclick="sendAction({kind:k,targetIdx:+tIdx.value})">تنفيذ</button>`;
+  if (k === 'Q1_ALL' || k === 'Q1_CV' || k === 'Q1_WP') {
+    actEl.innerHTML = `${sel(others.map(x=>({val:x.i,label:x.p.name})),'qTarget')}${sel(info.cats.map(c=>({val:c,label:TYPE_LABELS[c]})),'qType','onchange="syncQuestionValues(\'qVal\',\'qType\')"')}<select id="qVal"></select><button onclick="sendAction({kind:'${k}',targetIdx:+qTarget.value,itemType:qType.value,value:qVal.value})">تنفيذ الاستجواب</button>`;
+    syncQuestionValues('qVal','qType');
+  } else if (k === 'QA_ALL' || k === 'QA_CV' || k === 'QA_WP') {
+    actEl.innerHTML = `${sel(info.cats.map(c=>({val:c,label:TYPE_LABELS[c]})),'qaType','onchange="syncQuestionValues(\'qaVal\',\'qaType\')"')}<select id="qaVal"></select><button onclick="sendAction({kind:'${k}',itemType:qaType.value,value:qaVal.value})">اسأل الجميع</button>`;
+    syncQuestionValues('qaVal','qaType');
+  } else if (k === 'SWAP_ONE' || k === 'SWAP_ALL') {
+    const targets = others.filter(x => k==='SWAP_ALL' || x.p.count > 0);
+    if (!targets.length) { actEl.innerHTML = `<button onclick="sendAction({kind:'${k}',targetIdx:-1})">تخطي</button>`; return; }
+    actEl.innerHTML = `${sel(targets.map(x=>({val:x.i,label:x.p.name})),'sTarget')}<button onclick="sendAction({kind:'${k}',targetIdx:+sTarget.value})">تنفيذ التبديل</button>`;
+  } else if (k === 'INSPECT') {
+    const targets = others.filter(x => x.p.count > 0);
+    if (!targets.length) { actEl.innerHTML = `<button onclick="sendAction({kind:'INSPECT',targetIdx:-1})">تخطي</button>`; return; }
+    actEl.innerHTML = `${sel(targets.map(x=>({val:x.i,label:x.p.name})),'iTarget')}<button onclick="sendAction({kind:'INSPECT',targetIdx:+iTarget.value})">طلب التفتيش</button>`;
   } else if (k === 'REVEAL') {
-    if (!view.myHand.length) {
-      actEl.innerHTML = `<button onclick="sendAction({kind:'REVEAL',cardIdx:-1})">إنهاء الدور (لا بطاقات)</button>`;
-      return;
-    }
-    actEl.innerHTML = `${sel(view.myHand.map((c,i)=>({val:i,label:`${TYPE_LABELS[c.type]}: ${c.name}`})),'rIdx')}<button onclick="sendAction({kind:'REVEAL',cardIdx:+rIdx.value})">اكشف</button>`;
+    if (!view.myHand.length) { actEl.innerHTML = `<button onclick="sendAction({kind:'REVEAL',cardIdx:-1})">إنهاء الدور</button>`; return; }
+    actEl.innerHTML = `${sel(view.myHand.map((c,i)=>({val:i,label:`${TYPE_LABELS[c.type]}: ${c.name}`})),'rIdx')}<button onclick="sendAction({kind:'REVEAL',cardIdx:+rIdx.value})">كشف فوري</button>`;
   } else if (k === 'IMMUNITY') {
-    actEl.innerHTML = `<button onclick="sendAction({kind:'IMMUNITY'})">تفعيل الحصانة</button>`;
-  } else if (k === 'ACCUSE') {
-    actEl.innerHTML = `${sel(DATA.criminal.map(v=>({val:v.name,label:v.name})),'aC')}${sel(DATA.victim.map(v=>({val:v.name,label:v.name})),'aV')}${sel(DATA.weapon.map(v=>({val:v.name,label:v.name})),'aW')}${sel(DATA.place.map(v=>({val:v.name,label:v.name})),'aP')}<button onclick="sendAction({kind:'ACCUSE',c:aC.value,v:aV.value,w:aW.value,p:aP.value})">اتهام</button>`;
+    actEl.innerHTML = `<button onclick="sendAction({kind:'IMMUNITY'})">حفظ الحصانة في المحفظة</button>`;
   }
 }
 
 function showModal(title, html, zoom=false, modalType=null) {
   activeModalType = modalType;
-  document.getElementById('modalRoot').innerHTML = `
-    <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
-      <div class="modal ${zoom?'modal-zoom':''}">
-        <h3>${title}</h3>
-        <div>${html}</div>
-        <div class="btn-row" style="justify-content:center;">
-          <button onclick="closeModal()">إغلاق</button>
-        </div>
-      </div>
-    </div>`;
+  document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this) closeModal()"><div class="modal ${zoom?'modal-zoom':''}"><h3>${title}</h3><div>${html}</div><div class="btn-row" style="justify-content:center;"><button onclick="closeModal()">إغلاق</button></div></div></div>`;
 }
-function closeModal() {
-  activeModalType = null;
-  document.getElementById('modalRoot').innerHTML = '';
-}
+function closeModal() { activeModalType = null; document.getElementById('modalRoot').innerHTML = ''; }
 function showZoom(img, name) { showModal('🔍 ' + name, `<div class="cards-row">${cardHtml({img})}</div>`, true); }
-function showProcZoom(key) {
-  const info = PROC_TYPES[key];
-  if (!info) return;
-  showModal('🎴 ' + info.title, `<div class="cards-row">${procCardHtml(key)}</div>`, true);
-}
+function showProcZoom(key) { const info = PROC_TYPES[key]; if (info) showModal('🎴 ' + info.title, `<div class="cards-row">${procCardHtml(key)}</div>`, true); }
 </script>
 </body>
 </html>
