@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لعبة التحقيق — نسخة مطورة</title>
+<title>لعبة التحقيق — بطاقات الإجراءات</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -29,73 +29,70 @@
   .chip.active { border-color: #38bdf8; color: #38bdf8; }
   .chip.out { opacity: 0.5; text-decoration: line-through; }
 
-  /* بطاقات عامة */
+  /* بطاقات الأدلة والهدف */
   .real-card { width: 100%; aspect-ratio: 2/3; border-radius: 10px; background-color: #fdfbf7; background-size: cover; background-position: center; border: 2px solid #475569; }
   .real-card.hidden { background: repeating-linear-gradient(45deg, #1e293b, #1e293b 8px, #334155 8px, #334155 16px); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #94a3b8; }
 
+  /* بطاقة الإجراء (نفس نسبة 2/3 وتصميم بطاقة حقيقية) */
+  .proc-card-art {
+    width: 156px;
+    aspect-ratio: 2/3;
+    border-radius: 12px;
+    background: linear-gradient(160deg, #4c1d95 0%, #1e1b4b 58%, #0f172a 100%);
+    border: 2px solid #c4b5fd;
+    box-shadow: 0 12px 26px rgba(76, 29, 149, 0.45);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .proc-card-art::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(233, 213, 255, 0.35);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+  .proc-card-art:hover { transform: translateY(-5px) scale(1.03); border-color: #fbbf24; }
+  .proc-card-art .p-tag { font-size: 10px; letter-spacing: 0.4px; color: #ddd6fe; background: rgba(15, 23, 42, 0.65); padding: 2px 8px; border-radius: 999px; z-index: 1; }
+  .proc-card-art .p-emoji { font-size: 40px; line-height: 1; z-index: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45)); }
+  .proc-card-art .p-title { font-size: 15px; font-weight: bold; color: #fde68a; z-index: 1; }
+  .proc-card-art .p-desc { font-size: 11px; color: #ede9fe; line-height: 1.35; z-index: 1; }
+
+  .proc-stage { display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .proc-back-slot { width: 156px; aspect-ratio: 2/3; border-radius: 12px; border: 2px dashed #7c3aed; background: rgba(46, 16, 101, 0.35); display: flex; align-items: center; justify-content: center; color: #c4b5fd; font-size: 12px; padding: 10px; text-align: center; }
+
+  /* البطاقات المحفوظة كبطاقات مصغرة */
+  .saved-procs { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; align-items: flex-end; }
+  .saved-card-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .saved-card-wrap .proc-card-art { width: 108px; padding: 8px; border-radius: 10px; }
+  .saved-card-wrap .proc-card-art .p-emoji { font-size: 26px; }
+  .saved-card-wrap .proc-card-art .p-title { font-size: 12px; }
+  .saved-card-wrap .proc-card-art .p-desc { display: none; }
+  .saved-card-wrap button { padding: 5px 12px; font-size: 12px; background: #a78bfa; color: #1e1b4b; width: 100%; }
+
   /* يد اللاعب المروحية + إعادة الترتيب */
   .hand-stage { padding: 26px 12px 14px; overflow-x: auto; }
-  .hand-fan {
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    min-height: 225px;
-    padding-bottom: 10px;
-  }
-  .hand-slot {
-    position: relative;
-    width: 122px;
-    flex: 0 0 122px;
-    margin-inline-start: -34px;
-    transition: transform 0.2s ease, z-index 0.2s ease;
-    cursor: grab;
-    user-select: none;
-  }
+  .hand-fan { display: flex; justify-content: center; align-items: flex-end; min-height: 225px; padding-bottom: 10px; }
+  .hand-slot { position: relative; width: 122px; flex: 0 0 122px; margin-inline-start: -34px; transition: transform 0.2s ease, z-index 0.2s ease; cursor: grab; user-select: none; }
   .hand-slot:first-child { margin-inline-start: 0; }
   .hand-slot.dragging { opacity: 0.5; cursor: grabbing; }
   .hand-slot.drag-over { outline: 2px dashed #38bdf8; border-radius: 12px; }
-  .hand-card-wrap {
-    transform: rotate(var(--rot, 0deg)) translateY(var(--lift, 0px));
-    transition: transform 0.2s ease;
-  }
+  .hand-card-wrap { transform: rotate(var(--rot, 0deg)) translateY(var(--lift, 0px)); transition: transform 0.2s ease; }
   .hand-slot:hover { z-index: 40; }
-  .hand-slot:hover .hand-card-wrap {
-    transform: rotate(0deg) translateY(-22px) scale(1.06);
-  }
-  .hand-card-wrap .real-card {
-    box-shadow: 0 10px 22px rgba(0,0,0,0.65);
-    border-color: #64748b;
-  }
+  .hand-slot:hover .hand-card-wrap { transform: rotate(0deg) translateY(-22px) scale(1.06); }
+  .hand-card-wrap .real-card { box-shadow: 0 10px 22px rgba(0,0,0,0.65); border-color: #64748b; }
   .hand-slot:hover .real-card { border-color: #fbbf24; }
-  .swap-controls {
-    position: absolute;
-    bottom: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 4px;
-    opacity: 0;
-    transition: opacity 0.15s;
-    z-index: 50;
-  }
+  .swap-controls { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; z-index: 50; }
   .hand-slot:hover .swap-controls { opacity: 1; }
-  .mini-btn {
-    padding: 3px 7px;
-    font-size: 11px;
-    border-radius: 6px;
-    background: #0f172a;
-    color: #fde68a;
-    border: 1px solid #fbbf24;
-  }
-
-  /* البطاقات المحفوظة للإجراءات */
-  .saved-procs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .saved-chip {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: #2e1065; border: 1px solid #a78bfa; color: #ede9fe;
-    padding: 6px 10px; border-radius: 10px; font-size: 13px;
-  }
-  .saved-chip button { padding: 4px 9px; font-size: 12px; background: #a78bfa; color: #1e1b4b; }
+  .mini-btn { padding: 3px 7px; font-size: 11px; border-radius: 6px; background: #0f172a; color: #fde68a; border: 1px solid #fbbf24; }
 
   /* خانة الحل مصغرة جداً وفي الأسفل */
   .solution-panel { max-width: 420px; padding: 10px 14px; }
@@ -112,18 +109,11 @@
   .nb-col.cat-weapon   { --cat-color: #fbbf24; --cat-border: #b45309; --cat-bg: rgba(251, 191, 36, 0.14); }
   .nb-col.cat-place    { --cat-color: #34d399; --cat-border: #047857; --cat-bg: rgba(52, 211, 153, 0.14); }
 
-  .nb-item {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 8px; margin-bottom: 5px; border-radius: 6px;
-    cursor: pointer; user-select: none; font-size: 13px;
-    background: var(--cat-bg, #1e293b); border: 1px solid var(--cat-border, #334155);
-    color: #f1f5f9; transition: 0.15s;
-  }
+  .nb-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; margin-bottom: 5px; border-radius: 6px; cursor: pointer; user-select: none; font-size: 13px; background: var(--cat-bg, #1e293b); border: 1px solid var(--cat-border, #334155); color: #f1f5f9; transition: 0.15s; }
   .nb-item:hover { filter: brightness(1.15); }
   .nb-item.eliminated { text-decoration: line-through; color: #fda4af; background: rgba(15, 23, 42, 0.85); border-color: #475569; opacity: 0.65; }
   .nb-item.suspect { outline: 2px solid var(--cat-color, #fbbf24); font-weight: bold; }
 
-  .proc-card { background: linear-gradient(135deg, #4c1d95, #2e1065); border: 2px solid #a78bfa; border-radius: 12px; padding: 16px; text-align: center; margin: 10px 0; }
   .log { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; max-height: 320px; overflow-y: auto; font-size: 13px; line-height: 1.7; text-align: right; }
 
   /* نوافذ منبثقة */
@@ -132,11 +122,15 @@
   .modal .cards-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 14px 0; }
   .modal .cards-row .real-card { width: 150px; }
   .modal-zoom .real-card { width: 300px; max-width: 80vw; }
+  .modal-zoom .proc-card-art { width: 220px; padding: 18px; }
+  .modal-zoom .proc-card-art .p-emoji { font-size: 56px; }
+  .modal-zoom .proc-card-art .p-title { font-size: 20px; }
+  .modal-zoom .proc-card-art .p-desc { font-size: 13px; }
 </style>
 </head>
 <body>
 
-<h1>🔍 لعبة التحقيق — نسخة مطورة</h1>
+<h1>🔍 لعبة التحقيق — بطاقات الإجراءات</h1>
 
 <div id="lobby" class="panel">
   <div class="grid-2">
@@ -171,9 +165,9 @@
     </div>
     <div class="players-list" id="gamePlayers" style="justify-content:center;margin-top:12px;"></div>
     <div id="procArea"></div>
-    <div class="btn-row" id="actionButtons"></div>
-    <div id="savedProcsSection" style="margin-top:12px;display:none;">
-      <div class="section-title" style="margin-bottom:6px;">💼 إجراءات محفوظة لديك</div>
+    <div class="btn-row" id="actionButtons" style="justify-content:center;"></div>
+    <div id="savedProcsSection" style="margin-top:14px;display:none;">
+      <div class="section-title" style="margin-bottom:6px;">💼 بطاقات إجراءات محفوظة لديك</div>
       <div class="saved-procs" id="savedProcsList"></div>
     </div>
   </div>
@@ -228,13 +222,23 @@ const PROC_DECK = ['QUESTION_ONE','QUESTION_ONE','QUESTION_ONE','QUESTION_ALL','
 let peer = null, isHost = false, myId = null, connections = [];
 let hostState = { players: [], solution: {}, deck: [], currentPlayer: 0, currentProc: null, phase: 'lobby', gameOver: false, logs: [] };
 let clientView = null;
-let notebook = {}; // '' | 'eliminated' | 'suspect'
-let handOrder = []; // ترتيب البطاقات محلياً للتبديل
+let notebook = {};
+let handOrder = [];
 let draggedHandIdx = null;
-let activeModalType = null; // 'notebook' | 'log' | null
+let activeModalType = null;
 
 const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const cardHtml = (c, hidden=false) => hidden ? `<div class="real-card hidden">❓</div>` : `<div class="real-card" style="background-image:url('${c?.img || ''}')"></div>`;
+const procCardHtml = (key, extraClass='') => {
+  const info = PROC_TYPES[key];
+  if (!info) return '';
+  return `<div class="proc-card-art ${extraClass}" onclick="showProcZoom('${key}')" title="اضغط لتكبير بطاقة الإجراء">
+    <span class="p-tag">بطاقة إجراء</span>
+    <div class="p-emoji">${info.emoji}</div>
+    <div class="p-title">${info.title}</div>
+    <div class="p-desc">${info.desc}</div>
+  </div>`;
+};
 
 function createRoom() {
   const name = (document.getElementById('hostName').value || 'مضيف').trim();
@@ -336,7 +340,7 @@ function executeActionOnHost(meIdx, payload) {
     if (!hostState.deck.length) hostState.deck = shuffle([...PROC_DECK]);
     hostState.currentProc = hostState.deck.pop();
     hostState.phase = 'procDrawn';
-    addLog(`📌 ${me.name} سحب: ${PROC_TYPES[hostState.currentProc].title}`);
+    addLog(`📌 ${me.name} سحب بطاقة إجراء: ${PROC_TYPES[hostState.currentProc].title}`);
     broadcastState();
     return;
   }
@@ -360,7 +364,7 @@ function executeActionOnHost(meIdx, payload) {
     const [procKey] = me.savedProcs.splice(idx, 1);
     hostState.currentProc = procKey;
     hostState.phase = 'procDrawn';
-    addLog(`⚡ ${me.name} فعّل إجراءً محفوظاً: ${PROC_TYPES[procKey].title}`);
+    addLog(`⚡ ${me.name} فعّل بطاقة إجراء محفوظة: ${PROC_TYPES[procKey].title}`);
     broadcastState();
     return;
   }
@@ -520,12 +524,9 @@ function openLogModal() {
 /* ============ يد اللاعب المروحية + التبديل ============ */
 function syncHandOrder(hand) {
   const keys = hand.map((c, i) => `${c.type}:${c.name}#${i}`);
-  const existingSet = new Set(handOrder);
   const currentSet = new Set(keys);
   const matches = handOrder.length === keys.length && handOrder.every(k => currentSet.has(k));
-  if (!matches) {
-    handOrder = keys;
-  }
+  if (!matches) handOrder = keys;
 }
 
 function moveHandCard(fromIdx, toIdx) {
@@ -567,20 +568,12 @@ function renderHandFan(hand) {
   }).join('');
 }
 
-function onHandDragStart(e, idx) {
-  draggedHandIdx = idx;
-  e.currentTarget.classList.add('dragging');
-}
-function onHandDragOver(e) {
-  e.preventDefault();
-  e.currentTarget.classList.add('drag-over');
-}
+function onHandDragStart(e, idx) { draggedHandIdx = idx; e.currentTarget.classList.add('dragging'); }
+function onHandDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
 function onHandDrop(e, idx) {
   e.preventDefault();
   e.currentTarget.classList.remove('drag-over');
-  if (draggedHandIdx !== null && draggedHandIdx !== idx) {
-    moveHandCard(draggedHandIdx, idx);
-  }
+  if (draggedHandIdx !== null && draggedHandIdx !== idx) moveHandCard(draggedHandIdx, idx);
 }
 function onHandDragEnd() {
   draggedHandIdx = null;
@@ -620,17 +613,16 @@ function renderGame(view) {
 
   renderHandFan(view.myHand || []);
 
-  // الإجراءات المحفوظة
+  // بطاقات الإجراءات المحفوظة
   const savedSec = document.getElementById('savedProcsSection');
   const savedList = document.getElementById('savedProcsList');
   const saved = view.mySavedProcs || [];
   if (saved.length > 0) {
     savedSec.style.display = 'block';
     savedList.innerHTML = saved.map((key, idx) => {
-      const info = PROC_TYPES[key];
       const canUse = isMyTurn && view.phase === 'idle';
-      return `<div class="saved-chip">
-        <span>${info.emoji} ${info.title}</span>
+      return `<div class="saved-card-wrap">
+        ${procCardHtml(key)}
         <button onclick="sendAction({kind:'USE_SAVED',savedIdx:${idx}})" ${canUse ? '' : 'disabled'}>لعب</button>
       </div>`;
     }).join('');
@@ -638,14 +630,18 @@ function renderGame(view) {
     savedSec.style.display = 'none';
   }
 
+  // منطقة بطاقة الإجراء (ظهر البطاقة عند الانتظار، ووجه البطاقة عند السحب)
   const procEl = document.getElementById('procArea');
   const actEl = document.getElementById('actionButtons');
   actEl.innerHTML = '';
 
   if (view.currentProc && PROC_TYPES[view.currentProc]) {
-    const info = PROC_TYPES[view.currentProc];
-    procEl.innerHTML = `<div class="proc-card"><div style="font-size:32px">${info.emoji}</div><div style="font-size:18px;font-weight:bold;color:#fde68a">${info.title}</div><div>${info.desc}</div></div>`;
-  } else procEl.innerHTML = '';
+    procEl.innerHTML = `<div class="proc-stage">${procCardHtml(view.currentProc)}</div>`;
+  } else if (!view.gameOver) {
+    procEl.innerHTML = `<div class="proc-stage"><div class="proc-back-slot">🎴 رزمة بطاقات الإجراءات</div></div>`;
+  } else {
+    procEl.innerHTML = '';
+  }
 
   if (isMyTurn) {
     if (view.phase === 'idle') {
@@ -654,7 +650,7 @@ function renderGame(view) {
       buildActionForm(view);
       const saveBtn = document.createElement('button');
       saveBtn.className = 'violet';
-      saveBtn.textContent = '💼 حفظ الإجراء لوقت لاحق';
+      saveBtn.textContent = '💼 حفظ البطاقة لوقت لاحق';
       saveBtn.onclick = () => sendAction({ kind: 'SAVE_PROC' });
       actEl.appendChild(saveBtn);
     }
@@ -729,6 +725,11 @@ function closeModal() {
   document.getElementById('modalRoot').innerHTML = '';
 }
 function showZoom(img, name) { showModal('🔍 ' + name, `<div class="cards-row">${cardHtml({img})}</div>`, true); }
+function showProcZoom(key) {
+  const info = PROC_TYPES[key];
+  if (!info) return;
+  showModal('🎴 ' + info.title, `<div class="cards-row">${procCardHtml(key)}</div>`, true);
+}
 </script>
 </body>
 </html>
